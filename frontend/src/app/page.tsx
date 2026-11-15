@@ -13,10 +13,11 @@ import { TagChips } from "@/widgets/TagChips";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [tags, page, banner] = await Promise.all([
+  const [tags, page, banner, slides] = await Promise.all([
     catalogApi.listTags(),
     catalogApi.listProducts({ limit: PAGE_SIZE, offset: 0 }),
     bannerApi.getHome(),
+    bannerApi.getSlides(),
   ]);
   const defaultShowcase = page.items.filter((p) => p.images.length > 0);
   let showcase = defaultShowcase;
@@ -34,7 +35,7 @@ export default async function HomePage() {
 
   return (
     <ShopShell>
-      <Hero banner={banner} showcase={showcase} />
+      <Hero banner={banner} showcase={showcase} slides={slides} />
       <section aria-labelledby="catalog-title" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
         <div className="mb-5 flex items-end justify-between gap-4">
           <h2 id="catalog-title" className="font-display text-[clamp(28px,4vw,40px)] font-bold tracking-tight">

@@ -24,7 +24,7 @@ import { OrdersSalonTab } from "@/features/admin/OrdersSalonTab";
 import { CatalogManageTab } from "@/features/admin/CatalogManageTab";
 import { AnalyticsMarketingTab } from "@/features/admin/AnalyticsMarketingTab";
 import { TagSeoTab } from "@/features/admin/TagSeoTab";
-import { BannersTab } from "@/features/admin/BannersTab";
+import { HomeBannersTab } from "@/features/admin/HomeBannersTab";
 
 type AdminTab = "orders" | "publish" | "catalog" | "analytics" | "tags" | "banners";
 
@@ -168,7 +168,7 @@ export default function AdminMobilePage() {
               {activeTab === "catalog" && `Каталог (${products.length})`}
               {activeTab === "analytics" && "Аналітика та маркетинг"}
               {activeTab === "tags" && "SEO підбірки"}
-              {activeTab === "banners" && "Святкові банери головної"}
+              {activeTab === "banners" && "Слайдер і святкові банери головної"}
             </p>
           </div>
         </div>
@@ -226,7 +226,7 @@ export default function AdminMobilePage() {
 
         {activeTab === "tags" && <TagSeoTab />}
 
-        {activeTab === "banners" && <BannersTab />}
+        {activeTab === "banners" && <HomeBannersTab />}
       </main>
 
       {/* Sticky Bottom Thumb Navigation Bar */}

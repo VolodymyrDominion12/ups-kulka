@@ -10,6 +10,7 @@ from ups_kulka.modules.banners.domain.entities import (
     BannerState,
     BannerTheme,
 )
+from ups_kulka.modules.banners.domain.slides import HomeSlide, SlideTone
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,3 +211,125 @@ class BannerPresetDTO:
     cta2_url: str
     ribbon_text: str
     ribbon_url: str
+
+
+# ---------- home slider (specs/018-home-slider) ----------
+
+
+@dataclass(frozen=True, slots=True)
+class HomeSlideDTO:
+    """One slide of the storefront slider, with its photos resolved."""
+
+    id: uuid.UUID
+    eyebrow: str
+    headline: str
+    subtitle: str
+    cta_label: str
+    cta_url: str
+    image: BannerImageDTO
+    image_mobile: BannerImageDTO | None
+    image_alt: str
+    tone: SlideTone
+
+    @classmethod
+    def from_slide(
+        cls, slide: HomeSlide, image: BannerImageDTO, image_mobile: BannerImageDTO | None
+    ) -> "HomeSlideDTO":
+        return cls(
+            id=slide.id,
+            eyebrow=slide.eyebrow,
+            headline=slide.headline,
+            subtitle=slide.subtitle,
+            cta_label=slide.cta_label,
+            cta_url=slide.cta_url,
+            image=image,
+            image_mobile=image_mobile,
+            image_alt=slide.image_alt,
+            tone=slide.tone,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class AdminSlideDTO:
+    id: uuid.UUID
+    eyebrow: str
+    headline: str
+    subtitle: str
+    cta_label: str
+    cta_url: str
+    media_id: uuid.UUID
+    media_mobile_id: uuid.UUID | None
+    image: BannerImageDTO | None
+    image_mobile: BannerImageDTO | None
+    image_alt: str
+    tone: SlideTone
+    position: int
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+
+    @classmethod
+    def from_slide(
+        cls, slide: HomeSlide, images: Mapping[uuid.UUID, BannerImageDTO]
+    ) -> "AdminSlideDTO":
+        mobile_id = slide.media_mobile_id
+        return cls(
+            id=slide.id,
+            eyebrow=slide.eyebrow,
+            headline=slide.headline,
+            subtitle=slide.subtitle,
+            cta_label=slide.cta_label,
+            cta_url=slide.cta_url,
+            media_id=slide.media_id,
+            media_mobile_id=mobile_id,
+            image=images.get(slide.media_id),
+            image_mobile=images.get(mobile_id) if mobile_id else None,
+            image_alt=slide.image_alt,
+            tone=slide.tone,
+            position=slide.position,
+            is_active=slide.is_active,
+            created_at=slide.created_at,
+            updated_at=slide.updated_at,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class CreateSlideCommand:
+    headline: str
+    media_id: uuid.UUID
+    eyebrow: str = ""
+    subtitle: str = ""
+    cta_label: str = ""
+    cta_url: str = ""
+    media_mobile_id: uuid.UUID | None = None
+    image_alt: str = ""
+    tone: str = "blush"
+    is_active: bool = True
+    auth_token: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class UpdateSlideCommand:
+    slide_id: uuid.UUID
+    # Only the fields the admin sent (PATCH); values are validated by the domain.
+    changes: Mapping[str, Any]  # Any: heterogeneous field values
+    auth_token: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SlideIdCommand:
+    slide_id: uuid.UUID
+    auth_token: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ReorderSlidesCommand:
+    ids: tuple[uuid.UUID, ...]
+    auth_token: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ListSlidesQuery:
+    limit: int = 50
+    offset: int = 0
+    auth_token: str | None = None

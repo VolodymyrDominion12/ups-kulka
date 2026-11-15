@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Comfortaa, Manrope } from "next/font/google";
+import { Comfortaa, Cormorant_Garamond, Manrope } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { SHOP } from "@/shared/config/shop";
@@ -10,6 +10,14 @@ const comfortaa = Comfortaa({
   subsets: ["cyrillic", "latin"],
   variable: "--font-comfortaa",
   weight: ["600", "700"],
+});
+
+// Italic accent for highlighted words in the home slider (specs/018-home-slider).
+const cormorant = Cormorant_Garamond({
+  subsets: ["cyrillic", "latin"],
+  variable: "--font-cormorant",
+  weight: ["500", "600"],
+  style: ["italic"],
 });
 
 const manrope = Manrope({
@@ -54,7 +62,7 @@ const localBusinessJsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="uk" className={`${comfortaa.variable} ${manrope.variable}`}>
+    <html lang="uk" className={`${comfortaa.variable} ${manrope.variable} ${cormorant.variable}`}>
       <body className="min-h-screen bg-surface text-ink antialiased">
         {children}
         <script

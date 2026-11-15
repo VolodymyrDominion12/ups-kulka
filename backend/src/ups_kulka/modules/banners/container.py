@@ -12,6 +12,14 @@ from ups_kulka.modules.banners.application.use_cases.admin_banners import (
     UpdateBanner,
 )
 from ups_kulka.modules.banners.application.use_cases.get_active_banner import GetActiveBanner
+from ups_kulka.modules.banners.application.use_cases.home_slides import (
+    CreateSlide,
+    DeleteSlide,
+    GetHomeSlides,
+    ListSlides,
+    ReorderSlides,
+    UpdateSlide,
+)
 from ups_kulka.modules.banners.application.use_cases.list_banner_presets import (
     ListBannerPresets,
 )
@@ -94,4 +102,22 @@ class BannersContainer(containers.DeclarativeContainer):
     )
     delete_banner = providers.Factory(
         DeleteBanner, uow_factory=uow.provider, media=media_lookup, auth=auth_adapter
+    )
+
+    # Home slider (specs/018-home-slider)
+    get_home_slides = providers.Factory(GetHomeSlides, uow_factory=uow.provider, media=media_lookup)
+    list_slides = providers.Factory(
+        ListSlides, uow_factory=uow.provider, media=media_lookup, auth=auth_adapter
+    )
+    create_slide = providers.Factory(
+        CreateSlide, uow_factory=uow.provider, media=media_lookup, auth=auth_adapter
+    )
+    update_slide = providers.Factory(
+        UpdateSlide, uow_factory=uow.provider, media=media_lookup, auth=auth_adapter
+    )
+    reorder_slides = providers.Factory(
+        ReorderSlides, uow_factory=uow.provider, media=media_lookup, auth=auth_adapter
+    )
+    delete_slide = providers.Factory(
+        DeleteSlide, uow_factory=uow.provider, media=media_lookup, auth=auth_adapter
     )

@@ -112,6 +112,47 @@ export interface AdminBannerOut {
   updated_at: string;
 }
 
+export type SlideTone = "blush" | "lavender" | "peach" | "sky" | "cream";
+
+export interface AdminSlideOut {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  subtitle: string;
+  cta_label: string;
+  cta_url: string;
+  media_id: string;
+  media_mobile_id: string | null;
+  image: BannerImageOut | null;
+  image_mobile: BannerImageOut | null;
+  image_alt: string;
+  tone: SlideTone;
+  position: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminSlidePageOut {
+  items: AdminSlideOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface SlidePayload {
+  eyebrow: string;
+  headline: string;
+  subtitle: string;
+  cta_label: string;
+  cta_url: string;
+  media_id: string;
+  media_mobile_id: string | null;
+  image_alt: string;
+  tone: SlideTone;
+  is_active: boolean;
+}
+
 export interface AdminBannerPageOut {
   items: AdminBannerOut[];
   total: number;
@@ -459,6 +500,31 @@ export const adminApi = {
 
   deleteBanner: (id: string) =>
     apiRequest<void>(`/api/v1/admin/banners/${id}`, { method: "DELETE" }),
+
+  // Home slider (specs/018-home-slider)
+  listSlides: (limit = 100) =>
+    apiRequest<AdminSlidePageOut>(`/api/v1/admin/slides?limit=${limit}`),
+
+  createSlide: (payload: SlidePayload) =>
+    apiRequest<AdminSlideOut>("/api/v1/admin/slides", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateSlide: (id: string, payload: Partial<SlidePayload>) =>
+    apiRequest<AdminSlideOut>(`/api/v1/admin/slides/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  reorderSlides: (ids: string[]) =>
+    apiRequest<AdminSlideOut[]>("/api/v1/admin/slides/reorder", {
+      method: "POST",
+      body: JSON.stringify({ ids }),
+    }),
+
+  deleteSlide: (id: string) =>
+    apiRequest<void>(`/api/v1/admin/slides/${id}`, { method: "DELETE" }),
 
   listTags: () => apiRequest<TagSummaryOut[]>("/api/v1/catalog/tags"),
 

@@ -183,6 +183,117 @@ html {
   }
 }
 
+/* ---------- home slider (specs/018-home-slider) ---------- */
+.hero-slide {
+  opacity: 0;
+  transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+  visibility: hidden;
+}
+.hero-slide[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s ease, visibility 0s;
+}
+.hero-slide[data-active="true"] .slide-rise {
+  animation: slide-rise 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hero-slide[data-active="true"] .slide-rise:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.hero-slide[data-active="true"] .slide-rise:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.hero-slide[data-active="true"] .slide-rise:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.hero-slide[data-active="true"] .slide-photo {
+  animation: slide-zoom 9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+@keyframes slide-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Tiny glossy balloons around the arch photo. */
+.slide-balloon {
+  position: absolute;
+  border-radius: 50% 50% 47% 47% / 54% 54% 46% 46%;
+  background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75) 0 12%, transparent 13%),
+    radial-gradient(circle at 50% 55%, var(--c) 58%, color-mix(in srgb, var(--c) 78%, #6b3445));
+  box-shadow: inset -6px -8px 14px rgb(90 40 60 / 0.18), 0 14px 26px -16px rgb(90 40 60 / 0.5);
+  animation: slide-float 6s ease-in-out infinite alternate;
+  z-index: 2;
+}
+.slide-balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 70%;
+  background: linear-gradient(color-mix(in srgb, var(--c) 70%, #6b3445), transparent);
+}
+@keyframes slide-float {
+  from {
+    transform: translateY(0) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+.slide-sparkle {
+  position: absolute;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.9));
+  animation: slide-twinkle 2.8s ease-in-out infinite;
+}
+@keyframes slide-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Autoplay progress under the active tab (the clock itself lives in HeroSlider). */
+.slide-progress {
+  background: var(--accent);
+  transform-origin: left center;
+  animation: slide-fill linear both;
+}
+@keyframes slide-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .faq summary::-webkit-details-marker {
   display: none;
 }

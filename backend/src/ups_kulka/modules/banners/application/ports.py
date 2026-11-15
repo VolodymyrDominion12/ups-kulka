@@ -5,6 +5,7 @@ from typing import Protocol
 
 from ups_kulka.modules.banners.application.dto import BannerImageDTO
 from ups_kulka.modules.banners.domain.entities import BannerCampaign
+from ups_kulka.modules.banners.domain.slides import HomeSlide
 from ups_kulka.shared.application.pagination import Page, PageRequest
 from ups_kulka.shared.application.uow import UnitOfWork
 
@@ -41,8 +42,39 @@ class BannerRepository(Protocol):
     async def delete(self, campaign_id: uuid.UUID) -> bool: ...
 
 
+class SlideRepository(Protocol):
+    """Home slider slides (specs/018-home-slider)."""
+
+    async def add(self, slide: HomeSlide) -> None: ...
+
+    async def get(self, slide_id: uuid.UUID) -> HomeSlide | None: ...
+
+    async def list_active(self, limit: int) -> list[HomeSlide]:
+        """Switched-on slides in display order (one indexed query)."""
+        ...
+
+    async def list_page(self, page: PageRequest) -> Page[HomeSlide]:
+        """Display order; ``total`` plus one page query."""
+        ...
+
+    async def next_position(self) -> int:
+        """Position after the last slide (0 for an empty slider)."""
+        ...
+
+    async def all_ids(self) -> set[uuid.UUID]: ...
+
+    async def reorder(self, ids: Sequence[uuid.UUID]) -> None:
+        """``ids[i]`` gets position ``i``, in ONE UPDATE."""
+        ...
+
+    async def update(self, slide: HomeSlide) -> None: ...
+
+    async def delete(self, slide_id: uuid.UUID) -> bool: ...
+
+
 class BannerUnitOfWork(UnitOfWork, Protocol):
     banners: BannerRepository
+    slides: SlideRepository
 
 
 type BannerUnitOfWorkFactory = Callable[[], BannerUnitOfWork]

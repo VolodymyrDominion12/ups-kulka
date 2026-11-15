@@ -55,3 +55,17 @@ class BannerTagNotFound(ValidationError):
 
     def __init__(self, slug: str) -> None:
         super().__init__(f"Тег «{slug}» не існує")
+
+
+class SlideNotFound(NotFoundError):
+    code = "slide_not_found"
+
+    def __init__(self) -> None:
+        super().__init__("Слайд не знайдено")
+
+
+class InvalidSlideOrder(ValidationError):
+    code = "invalid_slide_order"
+
+    def __init__(self) -> None:
+        super().__init__("Порядок слайдів має містити кожен слайд один раз")

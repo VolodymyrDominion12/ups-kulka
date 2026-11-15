@@ -15,6 +15,8 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-comfortaa)", "Manrope", "system-ui", "sans-serif"],
         body: ["var(--font-manrope)", "system-ui", "sans-serif"],
+        // Italic accent words in slider headlines (specs/018-home-slider).
+        accent: ["var(--font-cormorant)", "Georgia", "serif"],
       },
       borderRadius: { photo: "22px", panel: "28px" },
       boxShadow: { pop: "0 18px 40px -18px rgba(138, 79, 79, 0.45)" },

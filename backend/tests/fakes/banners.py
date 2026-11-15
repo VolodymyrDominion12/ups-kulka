@@ -2,12 +2,14 @@
 
 import uuid
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
 from types import TracebackType
 from typing import Self
 
 from ups_kulka.modules.banners.application.dto import BannerImageDTO
 from ups_kulka.modules.banners.domain.entities import BannerCampaign
+from ups_kulka.modules.banners.domain.slides import HomeSlide
 from ups_kulka.shared.application.pagination import Page, PageRequest
 
 IMAGE = BannerImageDTO(
@@ -50,9 +52,56 @@ class InMemoryBannerRepository:
         return self._store.pop(campaign_id, None) is not None
 
 
+class InMemorySlideRepository:
+    def __init__(self, store: dict[uuid.UUID, HomeSlide]) -> None:
+        self._store = store
+
+    def _ordered(self) -> list[HomeSlide]:
+        return sorted(self._store.values(), key=lambda s: (s.position, s.id))
+
+    async def add(self, slide: HomeSlide) -> None:
+        self._store[slide.id] = slide
+
+    async def get(self, slide_id: uuid.UUID) -> HomeSlide | None:
+        return self._store.get(slide_id)
+
+    async def list_active(self, limit: int) -> list[HomeSlide]:
+        return [s for s in self._ordered() if s.is_active][:limit]
+
+    async def list_page(self, page: PageRequest) -> Page[HomeSlide]:
+        ordered = self._ordered()
+        return Page(
+            items=tuple(ordered[page.offset : page.offset + page.limit]),
+            total=len(ordered),
+            limit=page.limit,
+            offset=page.offset,
+        )
+
+    async def next_position(self) -> int:
+        return max((s.position for s in self._store.values()), default=-1) + 1
+
+    async def all_ids(self) -> set[uuid.UUID]:
+        return set(self._store)
+
+    async def reorder(self, ids: Sequence[uuid.UUID]) -> None:
+        for index, slide_id in enumerate(ids):
+            self._store[slide_id] = replace(self._store[slide_id], position=index)
+
+    async def update(self, slide: HomeSlide) -> None:
+        self._store[slide.id] = slide
+
+    async def delete(self, slide_id: uuid.UUID) -> bool:
+        return self._store.pop(slide_id, None) is not None
+
+
 class FakeBannerUow:
-    def __init__(self, store: dict[uuid.UUID, BannerCampaign]) -> None:
+    def __init__(
+        self,
+        store: dict[uuid.UUID, BannerCampaign],
+        slides: dict[uuid.UUID, HomeSlide] | None = None,
+    ) -> None:
         self.banners = InMemoryBannerRepository(store)
+        self.slides = InMemorySlideRepository(slides if slides is not None else {})
         self.committed = False
 
     async def __aenter__(self) -> Self:

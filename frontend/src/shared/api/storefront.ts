@@ -107,6 +107,23 @@ export interface HomeBannerOut {
   ribbon_url: string;
 }
 
+/** Evergreen slider tones (specs/018-home-slider); fixed presets, no free-form colours. */
+export type SlideTone = "blush" | "lavender" | "peach" | "sky" | "cream";
+
+/** One slide of the home slider (specs/018-home-slider). */
+export interface HomeSlideOut {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  subtitle: string;
+  cta_label: string;
+  cta_url: string;
+  image: BannerImageOut;
+  image_mobile: BannerImageOut | null;
+  image_alt: string;
+  tone: SlideTone;
+}
+
 export const DEFAULT_HOME_BANNER: HomeBannerOut = {
   layout: "balloons",
   campaign_id: null,
@@ -202,6 +219,21 @@ export const bannerApi = {
       return (await response.json()) as HomeBannerOut;
     } catch {
       return DEFAULT_HOME_BANNER;
+    }
+  },
+
+  /** Home slider slides; never throws (an empty list keeps the classic hero). Uncached like
+   * the banner, so the admin's edits show on the next visit. */
+  async getSlides(): Promise<HomeSlideOut[]> {
+    try {
+      const response = await fetch(`${serverBase()}/api/v1/storefront/home-slides`, {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) return [];
+      return (await response.json()) as HomeSlideOut[];
+    } catch {
+      return [];
     }
   },
 };
