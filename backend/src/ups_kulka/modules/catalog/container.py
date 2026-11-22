@@ -41,7 +41,8 @@ class CatalogContainer(containers.DeclarativeContainer):
     auth_adapter = providers.Factory(CatalogAdminAuthAdapter, auth=admin_auth)
 
     # `.provider` injects the factory itself: each call opens a NEW unit of work.
-    create_tag = providers.Factory(CreateTag, uow_factory=uow.provider)
+    # HTTP-facing writes are always admin-guarded (`auth`).
+    create_tag = providers.Factory(CreateTag, uow_factory=uow.provider, auth=auth_adapter)
     list_tags = providers.Factory(ListTags, uow_factory=uow.provider)
     get_tag_detail = providers.Factory(GetTagDetail, uow_factory=uow.provider)
     update_tag_seo = providers.Factory(UpdateTagSeo, uow_factory=uow.provider, auth=auth_adapter)
@@ -49,6 +50,7 @@ class CatalogContainer(containers.DeclarativeContainer):
         CreateProduct,
         uow_factory=uow.provider,
         media_lookup=media_lookup,
+        auth=auth_adapter,
     )
     get_product = providers.Factory(GetProduct, uow_factory=uow.provider)
     list_products = providers.Factory(ListProducts, uow_factory=uow.provider)
@@ -74,6 +76,15 @@ class CatalogContainer(containers.DeclarativeContainer):
 
     # Public facade for other modules (orders reads prices through it).
     facade = providers.Factory(CatalogFacade, uow_factory=uow.provider)
+
+    # Trusted server-side writes WITHOUT the admin guard: only for scripts run on the
+    # server (scripts/import_old_site.py) and test setup. Never inject into a router.
+    script_create_tag = providers.Factory(CreateTag, uow_factory=uow.provider)
+    script_create_product = providers.Factory(
+        CreateProduct,
+        uow_factory=uow.provider,
+        media_lookup=media_lookup,
+    )
 
     # One-off migration of the old site's photos (scripts/import_old_site.py, specs/010).
     photo_downloader = providers.Factory(HttpPhotoDownloader)

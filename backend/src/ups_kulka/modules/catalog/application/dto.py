@@ -15,6 +15,7 @@ class CreateTagCommand:
     intro_text: str = ""
     seo_text: str = ""
     faq: tuple["FaqItemDTO", ...] = ()
+    auth_token: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +38,7 @@ class CreateProductCommand:
     tag_slugs: tuple[str, ...] = field(default_factory=tuple)
     old_price_kopecks: int | None = None
     media_ids: tuple[uuid.UUID, ...] = field(default_factory=tuple)
+    auth_token: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

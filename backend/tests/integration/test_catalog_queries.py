@@ -17,8 +17,8 @@ GET_QUERIES = 3  # product + selectinload(tags) + selectinload(media)
 
 
 async def _seed(container: Container, products: int, tags_per_product: int) -> None:
-    create_tag = container.catalog.create_tag()
-    create_product = container.catalog.create_product()
+    create_tag = container.catalog.script_create_tag()
+    create_product = container.catalog.script_create_product()
     tag_slugs = [f"tag-{i}" for i in range(tags_per_product)]
     for slug in tag_slugs:
         await create_tag(CreateTagCommand(group="theme", slug=slug, name=slug))
@@ -75,7 +75,7 @@ async def test_create_product_links_tags_in_one_batch(
     container: Container, query_counter: QueryCounter
 ) -> None:
     await _seed(container, products=0, tags_per_product=20)
-    create_product = container.catalog.create_product()
+    create_product = container.catalog.script_create_product()
     command = CreateProductCommand(
         slug="many-tags",
         name="Many tags",
@@ -91,7 +91,7 @@ async def test_create_product_links_tags_in_one_batch(
 async def test_list_tags_with_counts_is_one_query(
     container: Container, query_counter: QueryCounter
 ) -> None:
-    create_tag = container.catalog.create_tag()
+    create_tag = container.catalog.script_create_tag()
     for i in range(15):
         await create_tag(CreateTagCommand(group="theme", slug=f"t-{i}", name=f"t-{i}"))
     list_tags = container.catalog.list_tags()
@@ -106,8 +106,8 @@ async def test_list_tags_with_counts_is_one_query(
 async def test_list_related_query_count_is_constant(
     container: Container, query_counter: QueryCounter
 ) -> None:
-    create_tag = container.catalog.create_tag()
-    create_product = container.catalog.create_product()
+    create_tag = container.catalog.script_create_tag()
+    create_product = container.catalog.script_create_product()
     for slug in ("a", "b", "c", "d", "e"):
         await create_tag(CreateTagCommand(group="theme", slug=f"tag-{slug}", name=slug))
     await create_product(

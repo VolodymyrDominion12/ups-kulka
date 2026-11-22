@@ -44,7 +44,7 @@ async def test_imports_photos_and_is_idempotent(container: Container, tmp_path: 
             )
         )
     )
-    create = container.catalog.create_product()
+    create = container.catalog.script_create_product()
     for slug in ("drakon", "lev", "kit"):
         await create(
             CreateProductCommand(slug=slug, name=slug, description="", price_kopecks=10000)

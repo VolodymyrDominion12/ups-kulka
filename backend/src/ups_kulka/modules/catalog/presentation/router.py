@@ -76,18 +76,20 @@ async def get_tag_detail(
 @inject
 async def create_tag(
     body: TagIn,
+    authorization: Annotated[str | None, Header()] = None,
     use_case: CreateTag = Depends(Provide["catalog.create_tag"]),
 ) -> TagOut:
-    return TagOut.from_dto(await use_case(body.to_command()))
+    return TagOut.from_dto(await use_case(body.to_command(authorization)))
 
 
 @router.post("/api/v1/catalog/products", status_code=status.HTTP_201_CREATED, responses=_ERRORS)
 @inject
 async def create_product(
     body: ProductIn,
+    authorization: Annotated[str | None, Header()] = None,
     use_case: CreateProduct = Depends(Provide["catalog.create_product"]),
 ) -> ProductOut:
-    return ProductOut.from_dto(await use_case(body.to_command()))
+    return ProductOut.from_dto(await use_case(body.to_command(authorization)))
 
 
 @router.get("/api/v1/catalog/products", responses=_ERRORS)

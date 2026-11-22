@@ -1,7 +1,9 @@
 import uuid
+from dataclasses import replace
 
 import pytest
 
+from tests.fakes.banners import FakeAdminGuard
 from tests.fakes.catalog import FakeCatalogUnitOfWork
 from ups_kulka.modules.catalog.application.dto import (
     CreateProductCommand,
@@ -24,6 +26,7 @@ from ups_kulka.modules.catalog.domain.errors import (
     UnknownTags,
 )
 from ups_kulka.shared.application.pagination import InvalidPage
+from ups_kulka.shared.domain.errors import UnauthorizedError
 
 
 @pytest.fixture
@@ -181,3 +184,28 @@ async def test_facade_returns_prices_for_known_products_only(uow: FakeCatalogUni
     assert set(result) == {product.id}
     assert result[product.id].price_kopecks == 141000
     assert result[product.id].is_active
+
+
+async def test_create_tag_requires_admin(uow: FakeCatalogUnitOfWork) -> None:
+    guard = FakeAdminGuard()
+    with pytest.raises(UnauthorizedError):
+        await CreateTag(uow, auth=guard)(
+            CreateTagCommand(group="recipient", slug="dlia-nei", name="Для неї", auth_token="bad")
+        )
+    assert guard.tokens == ["bad"]
+    assert uow.committed_tags == {}
+    assert uow.commits == 0
+
+
+async def test_create_product_requires_admin(uow: FakeCatalogUnitOfWork) -> None:
+    guard = FakeAdminGuard()
+    with pytest.raises(UnauthorizedError):
+        await CreateProduct(uow, auth=guard)(replace(_cmd(), auth_token=None))
+    assert guard.tokens == [None]
+    assert uow.committed_products == {}
+    assert uow.commits == 0
+
+
+async def test_create_product_with_admin_token(uow: FakeCatalogUnitOfWork) -> None:
+    product = await CreateProduct(uow, auth=FakeAdminGuard())(replace(_cmd(), auth_token="good"))
+    assert product.slug == "rozhevyi-shyk"

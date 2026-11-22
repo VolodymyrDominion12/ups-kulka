@@ -19,7 +19,7 @@ PLACE_ORDER_QUERIES = 7
 
 
 async def _products(container: Container, count: int) -> list[uuid.UUID]:
-    create_product = container.catalog.create_product()
+    create_product = container.catalog.script_create_product()
     ids = []
     for i in range(count):
         dto = await create_product(

@@ -3,6 +3,7 @@ from collections.abc import Sequence
 
 from ups_kulka.modules.catalog.application.dto import CreateProductCommand, ProductDTO
 from ups_kulka.modules.catalog.application.ports import (
+    CatalogAdminGuard,
     CatalogUnitOfWorkFactory,
     MediaCatalogLookup,
 )
@@ -44,15 +45,22 @@ async def resolve_product_images(
 
 
 class CreateProduct:
+    """Create a product. Wired with `auth` for HTTP; without it only for trusted server scripts."""
+
     def __init__(
         self,
         uow_factory: CatalogUnitOfWorkFactory,
         media_lookup: MediaCatalogLookup | None = None,
+        auth: CatalogAdminGuard | None = None,
     ) -> None:
         self._uow_factory = uow_factory
         self._media_lookup = media_lookup
+        self._auth = auth
 
     async def __call__(self, cmd: CreateProductCommand) -> ProductDTO:
+        if self._auth is not None:
+            self._auth.require_admin(cmd.auth_token)
+
         slug = Slug(cmd.slug)
         requested_tags = list(dict.fromkeys(cmd.tag_slugs))  # dedupe, keep order
         images = await resolve_product_images(cmd.media_ids, self._media_lookup)

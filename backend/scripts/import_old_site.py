@@ -29,10 +29,10 @@ async def run(catalog: LegacyCatalog, *, photos: bool) -> int:
     plan = plan_legacy_import(catalog)
     container = Container()
     uow_factory = container.catalog.uow
-    create_tag = container.catalog.create_tag()
+    create_tag = container.catalog.script_create_tag()
     get_tag_detail = container.catalog.get_tag_detail()
     update_tag_seo = UpdateTagSeo(uow_factory)
-    create_product = container.catalog.create_product()
+    create_product = container.catalog.script_create_product()
     get_product = container.catalog.get_product()
     update_product = UpdateProduct(uow_factory)
     out = sys.stdout
@@ -74,9 +74,7 @@ async def run(catalog: LegacyCatalog, *, photos: bool) -> int:
                 if product_cmd.description and existing.description != product_cmd.description:
                     updates["description"] = product_cmd.description
                 if updates:
-                    await update_product(
-                        UpdateProductCommand(product_id=existing.id, **updates)
-                    )
+                    await update_product(UpdateProductCommand(product_id=existing.id, **updates))
                     updated_products += 1
         out.write(
             f"tags: {created_tags} new, {updated_tags} SEO updated of {len(plan.tags)}; "

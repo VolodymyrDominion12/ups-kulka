@@ -29,8 +29,10 @@ class TagIn(BaseModel):
     slug: str = Field(min_length=3, max_length=120, examples=["dlia-divchynky"])
     name: str = Field(min_length=1, max_length=120, examples=["Для дівчинки"])
 
-    def to_command(self) -> CreateTagCommand:
-        return CreateTagCommand(group=self.group, slug=self.slug, name=self.name)
+    def to_command(self, auth_token: str | None) -> CreateTagCommand:
+        return CreateTagCommand(
+            group=self.group, slug=self.slug, name=self.name, auth_token=auth_token
+        )
 
 
 class TagOut(BaseModel):
@@ -158,7 +160,7 @@ class ProductIn(BaseModel):
     tag_slugs: list[str] = Field(default_factory=list, max_length=30)
     media_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
 
-    def to_command(self) -> CreateProductCommand:
+    def to_command(self, auth_token: str | None) -> CreateProductCommand:
         return CreateProductCommand(
             slug=self.slug,
             name=self.name,
@@ -167,6 +169,7 @@ class ProductIn(BaseModel):
             old_price_kopecks=self.old_price_kopecks,
             tag_slugs=tuple(self.tag_slugs),
             media_ids=tuple(self.media_ids),
+            auth_token=auth_token,
         )
 
 

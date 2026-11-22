@@ -59,10 +59,12 @@ async def test_salon_express_flow_media_and_catalog(
     await client.post(
         "/api/v1/catalog/tags",
         json={"group": "occasion", "slug": "den-narodzhennia", "name": "День народження"},
+        headers=headers,
     )
     await client.post(
         "/api/v1/catalog/tags",
         json={"group": "recipient", "slug": "dlia-divchynky", "name": "Для дівчинки"},
+        headers=headers,
     )
     tags_resp = await client.get("/api/v1/catalog/tags")
     assert tags_resp.status_code == 200
@@ -143,6 +145,7 @@ async def test_admin_orders_and_analytics_api_no_n_plus_one(
     await client.post(
         "/api/v1/catalog/tags",
         json={"group": "occasion", "slug": "vypyska", "name": "Виписка"},
+        headers=headers,
     )
     prod_resp = await client.post(
         "/api/v1/admin/catalog/products",
@@ -239,6 +242,7 @@ async def test_admin_update_tag_seo(client: AsyncClient) -> None:
     tag_resp = await client.post(
         "/api/v1/catalog/tags",
         json={"group": "occasion", "slug": "vypyska", "name": "Виписка"},
+        headers=headers,
     )
     assert tag_resp.status_code == 201, tag_resp.text
     tag_id = tag_resp.json()["id"]

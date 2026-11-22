@@ -12,8 +12,11 @@ ORDERS = "/api/v1/orders"
 
 
 async def _product(client: AsyncClient, slug: str, price: int) -> str:
+    login = await client.post("/api/v1/admin/auth/login", json={"password": "admin123"})
     response = await client.post(
-        f"{CATALOG}/products", json={"slug": slug, "name": f"Кулька {slug}", "price_kopecks": price}
+        f"{CATALOG}/products",
+        json={"slug": slug, "name": f"Кулька {slug}", "price_kopecks": price},
+        headers={"Authorization": f"Bearer {login.json()['token']}"},
     )
     assert response.status_code == 201, response.text
     product_id: str = response.json()["id"]

@@ -6,8 +6,18 @@ pytestmark = pytest.mark.integration
 API = "/api/v1/catalog"
 
 
+async def _admin(client: AsyncClient) -> dict[str, str]:
+    resp = await client.post("/api/v1/admin/auth/login", json={"password": "admin123"})
+    assert resp.status_code == 200, resp.text
+    return {"Authorization": f"Bearer {resp.json()['token']}"}
+
+
 async def _create_tag(client: AsyncClient, slug: str, group: str = "recipient") -> None:
-    response = await client.post(f"{API}/tags", json={"group": group, "slug": slug, "name": slug})
+    response = await client.post(
+        f"{API}/tags",
+        json={"group": group, "slug": slug, "name": slug},
+        headers=await _admin(client),
+    )
     assert response.status_code == 201, response.text
 
 
@@ -20,6 +30,7 @@ async def _create_product(client: AsyncClient, slug: str, tags: list[str] | None
             "price_kopecks": 99000,
             "tag_slugs": tags or [],
         },
+        headers=await _admin(client),
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -41,7 +52,9 @@ async def test_create_and_get_product(client: AsyncClient) -> None:
 async def test_duplicate_slug_returns_409(client: AsyncClient) -> None:
     await _create_product(client, "rozhevyi-shyk")
     response = await client.post(
-        f"{API}/products", json={"slug": "rozhevyi-shyk", "name": "X", "price_kopecks": 100}
+        f"{API}/products",
+        json={"slug": "rozhevyi-shyk", "name": "X", "price_kopecks": 100},
+        headers=await _admin(client),
     )
     assert response.status_code == 409
     assert response.json()["code"] == "slug_already_taken"
@@ -57,6 +70,7 @@ async def test_unknown_tag_returns_422(client: AsyncClient) -> None:
     response = await client.post(
         f"{API}/products",
         json={"slug": "test-kulka", "name": "X", "price_kopecks": 100, "tag_slugs": ["nema"]},
+        headers=await _admin(client),
     )
     assert response.status_code == 422
     assert response.json()["code"] == "unknown_tags"
@@ -130,6 +144,7 @@ async def test_list_products_sort_and_on_sale(client: AsyncClient) -> None:
         resp = await client.post(
             f"{API}/products",
             json={"slug": slug, "name": slug, "price_kopecks": price, "old_price_kopecks": old},
+            headers=await _admin(client),
         )
         assert resp.status_code == 201, resp.text
 
@@ -158,3 +173,21 @@ async def test_list_related_products_by_shared_tags(client: AsyncClient) -> None
     unknown = await client.get(f"{API}/products/nema/related")
     assert unknown.status_code == 200
     assert unknown.json() == []
+
+
+async def test_catalog_writes_require_admin(client: AsyncClient) -> None:
+    """Regression: POST /catalog/tags and /catalog/products were open to anyone."""
+    tag = await client.post(f"{API}/tags", json={"group": "occasion", "slug": "zlam", "name": "X"})
+    assert tag.status_code == 401
+    assert tag.json()["code"] == "unauthorized"
+
+    product = await client.post(
+        f"{API}/products",
+        json={"slug": "zlam", "name": "X", "price_kopecks": 100},
+        headers={"Authorization": "Bearer forged"},
+    )
+    assert product.status_code == 401
+    assert product.json()["code"] == "unauthorized"
+
+    assert (await client.get(f"{API}/tags")).json() == []
+    assert (await client.get(f"{API}/products")).json()["items"] == []

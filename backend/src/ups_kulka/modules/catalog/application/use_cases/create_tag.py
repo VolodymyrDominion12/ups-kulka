@@ -1,14 +1,24 @@
 from ups_kulka.modules.catalog.application.dto import CreateTagCommand, TagDTO
-from ups_kulka.modules.catalog.application.ports import CatalogUnitOfWorkFactory
+from ups_kulka.modules.catalog.application.ports import CatalogAdminGuard, CatalogUnitOfWorkFactory
 from ups_kulka.modules.catalog.domain.entities import FaqItem, Tag, TagGroup
 from ups_kulka.modules.catalog.domain.errors import InvalidTag, TagSlugAlreadyTaken
 
 
 class CreateTag:
-    def __init__(self, uow_factory: CatalogUnitOfWorkFactory) -> None:
+    """Create a tag. Wired with `auth` for HTTP; without it only for trusted server scripts."""
+
+    def __init__(
+        self,
+        uow_factory: CatalogUnitOfWorkFactory,
+        auth: CatalogAdminGuard | None = None,
+    ) -> None:
         self._uow_factory = uow_factory
+        self._auth = auth
 
     async def __call__(self, cmd: CreateTagCommand) -> TagDTO:
+        if self._auth is not None:
+            self._auth.require_admin(cmd.auth_token)
+
         try:
             group = TagGroup(cmd.group)
         except ValueError as exc:
