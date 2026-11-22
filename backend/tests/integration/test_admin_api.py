@@ -2,7 +2,9 @@
 admin orders, and marketing analytics (specs/007, specs/009, specs/011)."""
 
 import io
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 from dependency_injector import providers
@@ -22,6 +24,12 @@ def _sample_jpeg() -> bytes:
     buf = io.BytesIO()
     img.save(buf, format="JPEG")
     return buf.getvalue()
+
+
+def _future_delivery_date() -> str:
+    """Delivery dates in the past are rejected, so never hardcode a calendar date."""
+    today = datetime.now(ZoneInfo("Europe/Kyiv")).date()
+    return (today + timedelta(days=7)).isoformat()
 
 
 async def _login_headers(client: AsyncClient) -> dict[str, str]:
@@ -166,7 +174,7 @@ async def test_admin_orders_and_analytics_api_no_n_plus_one(
             "delivery": {
                 "method": "taxi",
                 "address": "просп. Червоної Калини, 45",
-                "date": "2026-11-05",
+                "date": _future_delivery_date(),
                 "time_slot": "10:00-12:00",
             },
             "payment_method": "on_delivery",

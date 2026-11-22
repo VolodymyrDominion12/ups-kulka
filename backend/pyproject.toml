@@ -56,6 +56,8 @@ known-first-party = ["ups_kulka", "tests"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
 "migrations/**" = ["ERA001"]
+# Product description texts are data: long Ukrainian sentences, one per line.
+"scripts/generate_descriptions.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.13"
