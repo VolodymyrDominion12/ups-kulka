@@ -40,6 +40,10 @@ Caddy бачить `web` і `api` через спільну мережу `edge` 
 4. Помилка → логи і повернення на тег зі `state/<env>.tag`. Міграції лише
    додають (AGENTS.md, розділ 5), тому стара версія працює на новій схемі.
 
+## Healthcheck
+`GET /healthz` (`backend/src/ups_kulka/main.py`) — перевірка живості API для
+Docker `HEALTHCHECK` (`backend/Dockerfile`) і `deploy.sh`. Без БД і авторизації.
+
 ## CI/CD
 - `ci.yml`: додано job `frontend` (тести, типи, `next build`).
 - `deploy.yml`: після зеленого CI на `main` (або вручну) → `images` →

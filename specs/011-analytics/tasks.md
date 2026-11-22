@@ -5,4 +5,5 @@
 - [x] Фасад `CatalogFacade.products_for_analytics` для розрізу продажів за вимірами тегів (`TagGroup`) та пошуку товарів без продажів
 - [x] SQLAlchemy-реалізація аналітичних запитів без N+1 + інтеграційні тести з `assert_max_queries`
 - [x] Роутер `/api/v1/admin/analytics/*`, Pydantic-схеми, оновлення `contracts/openapi.json`
-- [ ] Інтерактивні дашборди в мобільній адмін-панелі Next.js (`/admin/analytics`, `/admin/customers`)
+- [x] Інтерактивні дашборди в мобільній адмін-панелі Next.js (вкладка «Аналітика» на `/admin`: `AnalyticsMarketingTab.tsx`)
+- [ ] Експорт `GET /api/v1/admin/analytics/customers.csv` (є в `plan.md`, у коді й контракті відсутній)

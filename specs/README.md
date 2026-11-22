@@ -54,21 +54,21 @@
 | Спека | Назва | Статус |
 | --- | --- | --- |
 | [001-catalog/](001-catalog/spec.md) | Каталог товарів (базовий зріз) | в роботі |
-| [002-collections-seo/](002-collections-seo/spec.md) | SEO-підбірки | в роботі |
+| [002-collections-seo/](002-collections-seo/spec.md) | SEO-підбірки | реалізовано |
 | [003-storefront/](003-storefront/spec.md) | Вітрина для покупців | в роботі |
 | [004-checkout/](004-checkout/spec.md) | Оформлення замовлення | в роботі |
 | [006-payments/](006-payments/spec.md) | Онлайн-оплата | в роботі |
-| [007-admin/](007-admin/spec.md) | Мобільна адмін-панель | в роботі |
+| [007-admin/](007-admin/spec.md) | Мобільна адмін-панель | реалізовано |
 | [008-notifications/](008-notifications/spec.md) | Сповіщення магазину | в роботі |
-| [009-media-pipeline/](009-media-pipeline/spec.md) | Конвеєр зображень | в роботі |
+| [009-media-pipeline/](009-media-pipeline/spec.md) | Конвеєр зображень | реалізовано |
 | [010-import-old-site/](010-import-old-site/spec.md) | Перенесення каталогу зі старого сайту | в роботі |
 | [011-analytics/](011-analytics/spec.md) | Аналітика, маркетинг, CRM | в роботі |
 | [012-deploy/](012-deploy/spec.md) | Викладення на сервер | в роботі |
-| [013-product-gallery/](013-product-gallery/spec.md) | Галерея фото товару | в роботі |
-| [014-search-sort/](014-search-sort/spec.md) | Пошук і сортування | в роботі |
-| [015-related-products/](015-related-products/spec.md) | Схожі композиції та breadcrumb | в роботі |
-| [016-info-pages/](016-info-pages/spec.md) | Сторінки довіри | в роботі |
-| [017-home-banners/](017-home-banners/spec.md) | Святкові кампанії на головній | чернетка |
+| [013-product-gallery/](013-product-gallery/spec.md) | Галерея фото товару | реалізовано |
+| [014-search-sort/](014-search-sort/spec.md) | Пошук і сортування | реалізовано |
+| [015-related-products/](015-related-products/spec.md) | Схожі композиції та breadcrumb | реалізовано |
+| [016-info-pages/](016-info-pages/spec.md) | Сторінки довіри | реалізовано |
+| [017-home-banners/](017-home-banners/spec.md) | Святкові кампанії на головній | реалізовано |
 | [018-home-slider/](018-home-slider/spec.md) | Слайдер головної | реалізовано |
 
 Номер 005 зарезервовано за `005-delivery-slots` з технічного плану (ще не написана).

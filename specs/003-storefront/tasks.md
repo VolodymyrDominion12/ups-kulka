@@ -10,4 +10,4 @@
 - [x] Окремий layout і manifest для `/admin`
 - [ ] `npm install && npm run typecheck && npm test && npm run build` на машині розробника
 - [ ] Lighthouse mobile ≥ 90 на staging
-- [ ] Пошук і сортування (потрібні в API)
+- [x] Пошук і сортування (потрібні в API) → specs/014-search-sort
