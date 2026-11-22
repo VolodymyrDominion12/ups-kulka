@@ -70,5 +70,6 @@
 | [016-info-pages/](016-info-pages/spec.md) | Сторінки довіри | реалізовано |
 | [017-home-banners/](017-home-banners/spec.md) | Святкові кампанії на головній | реалізовано |
 | [018-home-slider/](018-home-slider/spec.md) | Слайдер головної | реалізовано |
+| [019-customer-holidays/](019-customer-holidays/spec.md) | Святковий календар клієнтів | в роботі |
 
 Номер 005 зарезервовано за `005-delivery-slots` з технічного плану (ще не написана).
