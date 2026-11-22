@@ -294,6 +294,21 @@ html {
   }
 }
 
+/* ---------- admin feedback: snackbar + blocking spinner (specs/007-admin) ---------- */
+@keyframes admin-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.admin-toast {
+  animation: admin-toast-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 .faq summary::-webkit-details-marker {
   display: none;
 }

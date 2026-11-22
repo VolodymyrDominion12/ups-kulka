@@ -25,6 +25,7 @@ import { CatalogManageTab } from "@/features/admin/CatalogManageTab";
 import { AnalyticsMarketingTab } from "@/features/admin/AnalyticsMarketingTab";
 import { TagSeoTab } from "@/features/admin/TagSeoTab";
 import { HomeBannersTab } from "@/features/admin/HomeBannersTab";
+import { AdminFeedbackProvider } from "@/shared/ui/AdminFeedback";
 
 type AdminTab = "orders" | "publish" | "catalog" | "analytics" | "tags" | "banners";
 
@@ -151,166 +152,172 @@ export default function AdminMobilePage() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl bg-bg">
-      {/* Compact Sticky Salon Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/90 px-4 py-3 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-deep text-sm text-white">
-            🎈
-          </span>
-          <div>
-            <h1 className="font-display text-sm font-extrabold leading-tight text-ink">
-              УПС! Кулька · Салон
-            </h1>
-            <p className="text-[11px] text-muted">
-              {activeTab === "publish" && "Експрес-публікація з камери"}
-              {activeTab === "orders" && "Дошка замовлень салону"}
-              {activeTab === "catalog" && `Каталог (${products.length})`}
-              {activeTab === "analytics" && "Аналітика та маркетинг"}
-              {activeTab === "tags" && "SEO підбірки"}
-              {activeTab === "banners" && "Слайдер і святкові банери головної"}
-            </p>
+    <AdminFeedbackProvider
+      toastOffsetClass={
+        activeTab === "publish" ? "bottom-[152px]" : "bottom-[76px]"
+      }
+    >
+      <div className="mx-auto min-h-screen max-w-xl bg-bg">
+        {/* Compact Sticky Salon Header */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/90 px-4 py-3 backdrop-blur">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-deep text-sm text-white">
+              🎈
+            </span>
+            <div>
+              <h1 className="font-display text-sm font-extrabold leading-tight text-ink">
+                УПС! Кулька · Салон
+              </h1>
+              <p className="text-[11px] text-muted">
+                {activeTab === "publish" && "Експрес-публікація з камери"}
+                {activeTab === "orders" && "Дошка замовлень салону"}
+                {activeTab === "catalog" && `Каталог (${products.length})`}
+                {activeTab === "analytics" && "Аналітика та маркетинг"}
+                {activeTab === "tags" && "SEO підбірки"}
+                {activeTab === "banners" && "Слайдер і святкові банери головної"}
+              </p>
+            </div>
           </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          title="Вийти"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted hover:text-ink"
-        >
-          <LogOut className="h-4 w-4" />
-        </button>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="px-4 pt-4">
-        {activeTab === "publish" && (
-          <QuickPublishTab
-            tags={tags}
-            prefillName={prefillFromOrder?.name}
-            prefillPriceUah={prefillFromOrder?.priceUah}
-            onPublished={(created) => {
-              setProducts((prev) => [created, ...prev]);
-              setPrefillFromOrder(null);
-            }}
-            onTagsChanged={() => {
-              void adminApi.listTags().then(setTags);
-            }}
-          />
-        )}
-
-        {activeTab === "orders" && (
-          <OrdersSalonTab
-            products={products}
-            onShootFromOrder={(prefill) => {
-              setPrefillFromOrder(prefill);
-              setActiveTab("publish");
-            }}
-          />
-        )}
-
-        {activeTab === "catalog" && (
-          <CatalogManageTab
-            products={products}
-            tags={tags}
-            onProductUpdated={(updated) =>
-              setProducts((prev) =>
-                prev.map((p) => (p.id === updated.id ? updated : p))
-              )
-            }
-          />
-        )}
-
-        {activeTab === "analytics" && <AnalyticsMarketingTab />}
-
-        {activeTab === "tags" && <TagSeoTab />}
-
-        {activeTab === "banners" && <HomeBannersTab />}
-      </main>
-
-      {/* Sticky Bottom Thumb Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-xl border-t border-line bg-white/95 px-2 py-1.5 backdrop-blur">
-        <div className="grid grid-cols-6 gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab("orders")}
-            className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-              activeTab === "orders"
-                ? "bg-accent-soft/70 text-rose-deep"
-                : "text-muted"
-            }`}
-          >
-            <ShoppingBag className="h-4 w-4" />
-            <span className="mt-0.5">Замовлення</span>
-          </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab("publish")}
-            className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-              activeTab === "publish"
-                ? "bg-rose-deep text-white shadow-sm"
-                : "text-ink"
-            }`}
+            onClick={handleLogout}
+            title="Вийти"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted hover:text-ink"
           >
-            <Camera className="h-4 w-4" />
-            <span className="mt-0.5">+ Зняти фото</span>
+            <LogOut className="h-4 w-4" />
           </button>
+        </header>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("catalog")}
-            className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-              activeTab === "catalog"
-                ? "bg-accent-soft/70 text-rose-deep"
-                : "text-muted"
-            }`}
-          >
-            <LayoutGrid className="h-4 w-4" />
-            <span className="mt-0.5">Каталог</span>
-          </button>
+        {/* Main Content Area */}
+        <main className="px-4 pt-4">
+          {activeTab === "publish" && (
+            <QuickPublishTab
+              tags={tags}
+              prefillName={prefillFromOrder?.name}
+              prefillPriceUah={prefillFromOrder?.priceUah}
+              onPublished={(created) => {
+                setProducts((prev) => [created, ...prev]);
+                setPrefillFromOrder(null);
+              }}
+              onTagsChanged={() => {
+                void adminApi.listTags().then(setTags);
+              }}
+            />
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("analytics")}
-            className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-              activeTab === "analytics"
-                ? "bg-accent-soft/70 text-rose-deep"
-                : "text-muted"
-            }`}
-          >
-            <BarChart3 className="h-4 w-4" />
-            <span className="mt-0.5">Аналітика</span>
-          </button>
+          {activeTab === "orders" && (
+            <OrdersSalonTab
+              products={products}
+              onShootFromOrder={(prefill) => {
+                setPrefillFromOrder(prefill);
+                setActiveTab("publish");
+              }}
+            />
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("tags")}
-            className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-              activeTab === "tags"
-                ? "bg-accent-soft/70 text-rose-deep"
-                : "text-muted"
-            }`}
-          >
-            <Tags className="h-4 w-4" />
-            <span className="mt-0.5">Теги</span>
-          </button>
+          {activeTab === "catalog" && (
+            <CatalogManageTab
+              products={products}
+              tags={tags}
+              onProductUpdated={(updated) =>
+                setProducts((prev) =>
+                  prev.map((p) => (p.id === updated.id ? updated : p))
+                )
+              }
+            />
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("banners")}
-            className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-              activeTab === "banners"
-                ? "bg-accent-soft/70 text-rose-deep"
-                : "text-muted"
-            }`}
-          >
-            <Sparkles className="h-4 w-4" />
-            <span className="mt-0.5">Банери</span>
-          </button>
-        </div>
-      </nav>
-    </div>
+          {activeTab === "analytics" && <AnalyticsMarketingTab />}
+
+          {activeTab === "tags" && <TagSeoTab />}
+
+          {activeTab === "banners" && <HomeBannersTab />}
+        </main>
+
+        {/* Sticky Bottom Thumb Navigation Bar */}
+        <nav className="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-xl border-t border-line bg-white/95 px-2 py-1.5 backdrop-blur">
+          <div className="grid grid-cols-6 gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab("orders")}
+              className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
+                activeTab === "orders"
+                  ? "bg-accent-soft/70 text-rose-deep"
+                  : "text-muted"
+              }`}
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span className="mt-0.5">Замовлення</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("publish")}
+              className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
+                activeTab === "publish"
+                  ? "bg-rose-deep text-white shadow-sm"
+                  : "text-ink"
+              }`}
+            >
+              <Camera className="h-4 w-4" />
+              <span className="mt-0.5">+ Зняти фото</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("catalog")}
+              className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
+                activeTab === "catalog"
+                  ? "bg-accent-soft/70 text-rose-deep"
+                  : "text-muted"
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              <span className="mt-0.5">Каталог</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("analytics")}
+              className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
+                activeTab === "analytics"
+                  ? "bg-accent-soft/70 text-rose-deep"
+                  : "text-muted"
+              }`}
+            >
+              <BarChart3 className="h-4 w-4" />
+              <span className="mt-0.5">Аналітика</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("tags")}
+              className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
+                activeTab === "tags"
+                  ? "bg-accent-soft/70 text-rose-deep"
+                  : "text-muted"
+              }`}
+            >
+              <Tags className="h-4 w-4" />
+              <span className="mt-0.5">Теги</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("banners")}
+              className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
+                activeTab === "banners"
+                  ? "bg-accent-soft/70 text-rose-deep"
+                  : "text-muted"
+              }`}
+            >
+              <Sparkles className="h-4 w-4" />
+              <span className="mt-0.5">Банери</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </AdminFeedbackProvider>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, Loader2, Plus, Save, Search, Trash2 } from "lucide-react";
 import { adminApi, TagDetailOut, TagSummaryOut } from "@/shared/api/admin";
+import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
 
 const GROUP_LABELS: Record<string, string> = {
   recipient: "Для кого",
@@ -27,9 +28,12 @@ export function TagSeoTab() {
 
   // New tag creation modal state
   const [creatingTag, setCreatingTag] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [newGroup, setNewGroup] = useState<string>("color");
   const [newName, setNewName] = useState("");
   const [newSlug, setNewSlug] = useState("");
+  const [openingSlug, setOpeningSlug] = useState<string | null>(null);
+  const { run, notify } = useAdminFeedback();
 
   const [selected, setSelected] = useState<TagDetailOut | null>(null);
   const [seoTitle, setSeoTitle] = useState("");
@@ -58,27 +62,39 @@ export function TagSeoTab() {
 
   const handleCreateTag = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim() || !newSlug.trim()) return;
+    if (!newName.trim() || !newSlug.trim() || creating) return;
     setError(null);
-    try {
-      const created = await adminApi.createTag({
-        group: newGroup,
-        name: newName.trim(),
-        slug: newSlug.trim().toLowerCase(),
-      });
-      setCreatingTag(false);
-      setNewName("");
-      setNewSlug("");
-      await load();
-      await openTag(created.slug);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Не вдалося створити тег");
+    setCreating(true);
+    const result = await run(
+      "Створюємо тег…",
+      () =>
+        adminApi.createTag({
+          group: newGroup,
+          name: newName.trim(),
+          slug: newSlug.trim().toLowerCase(),
+        }),
+      {
+        success: `Тег «${newName.trim()}» створено`,
+        errorFallback: "Не вдалося створити тег",
+      }
+    );
+    setCreating(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    setCreatingTag(false);
+    setNewName("");
+    setNewSlug("");
+    await load();
+    await openTag(result.value.slug);
   };
 
   const openTag = async (slug: string) => {
+    if (openingSlug) return;
     setError(null);
     setSaved(false);
+    setOpeningSlug(slug);
     try {
       const detail = await adminApi.getTagSeo(slug);
       setSelected(detail);
@@ -88,31 +104,40 @@ export function TagSeoTab() {
       setSeoText(detail.seo_text);
       setFaq(detail.faq.map((item) => ({ question: item.question, answer: item.answer })));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не вдалося завантажити тег");
+      const message =
+        err instanceof Error ? err.message : "Не вдалося завантажити тег";
+      setError(message);
+      notify(message, "error");
+    } finally {
+      setOpeningSlug(null);
     }
   };
 
   const save = async () => {
-    if (!selected) return;
+    if (!selected || saving) return;
     setSaving(true);
     setError(null);
     setSaved(false);
-    try {
-      const updated = await adminApi.updateTagSeo(selected.id, {
-        seo_title: seoTitle,
-        seo_description: seoDescription,
-        intro_text: introText,
-        seo_text: seoText,
-        faq: faq.filter((item) => item.question.trim() && item.answer.trim()),
-      });
-      setSelected(updated);
-      setSaved(true);
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Не вдалося зберегти");
-    } finally {
-      setSaving(false);
+    const result = await run(
+      "Зберігаємо SEO-дані…",
+      () =>
+        adminApi.updateTagSeo(selected.id, {
+          seo_title: seoTitle,
+          seo_description: seoDescription,
+          intro_text: introText,
+          seo_text: seoText,
+          faq: faq.filter((item) => item.question.trim() && item.answer.trim()),
+        }),
+      { success: "SEO-дані збережено", errorFallback: "Не вдалося зберегти" }
+    );
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    setSelected(result.value);
+    setSaved(true);
+    await load();
   };
 
   const updateFaq = (index: number, field: keyof FaqDraft, value: string) => {
@@ -232,8 +257,15 @@ export function TagSeoTab() {
             onClick={() => void save()}
             className="mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-bold text-white shadow-pop disabled:opacity-50"
           >
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Зберегти
+            {saving ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Зберігаємо…
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4" /> Зберегти
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -339,9 +371,16 @@ export function TagSeoTab() {
             </button>
             <button
               type="submit"
-              className="rounded-full bg-ink px-4 py-1.5 text-xs font-bold text-white"
+              disabled={creating}
+              className="inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-bold text-white disabled:opacity-60"
             >
-              Створити і заповнити SEO
+              {creating ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Створюємо…
+                </>
+              ) : (
+                "Створити і заповнити SEO"
+              )}
             </button>
           </div>
         </form>
@@ -359,8 +398,9 @@ export function TagSeoTab() {
             <button
               key={tag.id}
               type="button"
+              disabled={openingSlug !== null}
               onClick={() => void openTag(tag.slug)}
-              className="flex w-full items-center gap-3 rounded-3xl border border-line bg-white p-3.5 text-left shadow-sm transition active:scale-[0.99]"
+              className="flex w-full items-center gap-3 rounded-3xl border border-line bg-white p-3.5 text-left shadow-sm transition active:scale-[0.99] disabled:opacity-70"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -374,11 +414,17 @@ export function TagSeoTab() {
                 </p>
               </div>
               <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   tag.is_indexable ? "bg-emerald-100 text-emerald-900" : "bg-neutral-200 text-neutral-700"
                 }`}
               >
-                {tag.is_indexable ? "✓ SEO" : "Ні"}
+                {openingSlug === tag.slug ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : tag.is_indexable ? (
+                  "✓ SEO"
+                ) : (
+                  "Ні"
+                )}
               </span>
             </button>
           ))}

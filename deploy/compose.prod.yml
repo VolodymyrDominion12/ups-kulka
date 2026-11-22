@@ -50,6 +50,9 @@ services:
     profiles: ["tools"]
     command: ["alembic", "upgrade", "head"]
     environment: *api-env
+    # Scripts run through this service (import_old_site, seed_home_slides) save photos.
+    volumes:
+      - ${DATA_DIR:?}/media:/data/media
     depends_on:
       db:
         condition: service_healthy

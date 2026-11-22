@@ -24,6 +24,7 @@ import {
   OrderStatus,
   ProductOut,
 } from "@/shared/api/admin";
+import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
 
 const STATUS_META: Record<
   OrderStatus,
@@ -105,6 +106,7 @@ export function OrdersSalonTab({
   const [internalNote, setInternalNote] = useState("");
   const [creatingOrder, setCreatingOrder] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const { run } = useAdminFeedback();
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -130,21 +132,27 @@ export function OrdersSalonTab({
     orderNumber: number,
     nextStatus: OrderStatus
   ) => {
+    if (updatingNumber === orderNumber) return;
     setUpdatingNumber(orderNumber);
-    try {
-      const updated = await adminApi.updateAdminOrder(orderNumber, {
-        status: nextStatus,
-      });
-      setOrders((prev) =>
-        prev.map((o) => (o.number === orderNumber ? updated : o))
-      );
-    } finally {
-      setUpdatingNumber(null);
-    }
+    const result = await run(
+      `Оновлюємо статус замовлення №${orderNumber}…`,
+      () => adminApi.updateAdminOrder(orderNumber, { status: nextStatus }),
+      {
+        success: `Замовлення №${orderNumber}: ${STATUS_META[nextStatus].label}`,
+        errorFallback: "Не вдалося змінити статус замовлення",
+      }
+    );
+    setUpdatingNumber(null);
+    if (!result.ok) return;
+    const updated = result.value;
+    setOrders((prev) =>
+      prev.map((o) => (o.number === orderNumber ? updated : o))
+    );
   };
 
   const handleCreateManualOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creatingOrder) return;
     setFormError(null);
     const targetProductId = selectedProductId || products[0]?.id;
     if (!targetProductId) {
@@ -152,38 +160,44 @@ export function OrdersSalonTab({
       return;
     }
     setCreatingOrder(true);
-    try {
-      const created = await adminApi.createAdminOrder({
-        customer: {
-          name: customerName.trim() || "Клієнт салону",
-          phone: customerPhone.trim(),
-        },
-        delivery: {
-          method: deliveryMethod,
-          address:
-            deliveryMethod === "taxi"
-              ? deliveryAddress.trim() || "За адресою"
-              : undefined,
-          date: deliveryDate || undefined,
-          time_slot: deliverySlot || undefined,
-        },
-        payment_method: "on_delivery",
-        order_source: orderSource,
-        items: [{ product_id: targetProductId, quantity }],
-        internal_note: internalNote.trim(),
-      });
-      setOrders((prev) => [created, ...prev]);
-      setShowCreateModal(false);
-      setCustomerName("");
-      setCustomerPhone("+380");
-      setInternalNote("");
-    } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : "Не вдалося створити замовлення"
-      );
-    } finally {
-      setCreatingOrder(false);
+    const result = await run(
+      "Створюємо замовлення…",
+      () =>
+        adminApi.createAdminOrder({
+          customer: {
+            name: customerName.trim() || "Клієнт салону",
+            phone: customerPhone.trim(),
+          },
+          delivery: {
+            method: deliveryMethod,
+            address:
+              deliveryMethod === "taxi"
+                ? deliveryAddress.trim() || "За адресою"
+                : undefined,
+            date: deliveryDate || undefined,
+            time_slot: deliverySlot || undefined,
+          },
+          payment_method: "on_delivery",
+          order_source: orderSource,
+          items: [{ product_id: targetProductId, quantity }],
+          internal_note: internalNote.trim(),
+        }),
+      {
+        success: "Замовлення створено й додано в розклад",
+        errorFallback: "Не вдалося створити замовлення",
+      }
+    );
+    setCreatingOrder(false);
+    if (!result.ok) {
+      setFormError(result.error);
+      return;
     }
+    const created = result.value;
+    setOrders((prev) => [created, ...prev]);
+    setShowCreateModal(false);
+    setCustomerName("");
+    setCustomerPhone("+380");
+    setInternalNote("");
   };
 
   const cleanPhoneDigits = (phone: string) => phone.replace(/[^\d]/g, "");
@@ -602,10 +616,12 @@ export function OrdersSalonTab({
               <button
                 type="submit"
                 disabled={creatingOrder}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-rose-deep text-sm font-bold text-white shadow-pop"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-rose-deep text-sm font-bold text-white shadow-pop disabled:opacity-60"
               >
                 {creatingOrder ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Створюємо…
+                  </>
                 ) : (
                   "Створити замовлення"
                 )}

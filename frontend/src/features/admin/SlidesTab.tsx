@@ -29,6 +29,7 @@ import {
   toneStyle,
   type SlideView,
 } from "@/shared/lib/slides";
+import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
 import { HeroSlider } from "@/widgets/hero/HeroSlider";
 
 const INPUT =
@@ -259,11 +260,13 @@ function SlideForm({
   const [draft, setDraft] = useState<Draft>(() => (slide ? draftFromSlide(slide) : newDraft()));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { run } = useAdminFeedback();
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((prev) => ({ ...prev, [key]: value }));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     const payload = toPayload(draft);
     if (!payload) {
       setError("Додайте фото слайда");
@@ -271,15 +274,23 @@ function SlideForm({
     }
     setSaving(true);
     setError(null);
-    try {
-      if (slide) await adminApi.updateSlide(slide.id, payload);
-      else await adminApi.createSlide(payload);
-      onSaved();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Не вдалося зберегти");
-    } finally {
-      setSaving(false);
+    const result = await run(
+      slide ? "Зберігаємо слайд…" : "Додаємо слайд…",
+      () =>
+        slide
+          ? adminApi.updateSlide(slide.id, payload)
+          : adminApi.createSlide(payload),
+      {
+        success: slide ? "Слайд збережено" : "Слайд додано на головну",
+        errorFallback: "Не вдалося зберегти",
+      }
+    );
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    onSaved();
   };
 
   return (
@@ -420,9 +431,17 @@ function SlideForm({
       <button
         type="submit"
         disabled={saving}
-        className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-rose-deep text-sm font-bold text-white disabled:opacity-60"
+        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-rose-deep text-sm font-bold text-white disabled:opacity-60"
       >
-        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : slide ? "Зберегти" : "Додати слайд"}
+        {saving ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" /> Зберігаємо…
+          </>
+        ) : slide ? (
+          "Зберегти"
+        ) : (
+          "Додати слайд"
+        )}
       </button>
     </form>
   );
@@ -436,6 +455,7 @@ export function SlidesTab() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<AdminSlideOut | "new" | null>(null);
+  const { run: runFeedback } = useAdminFeedback();
 
   const load = useCallback(async () => {
     setError(null);
@@ -454,17 +474,21 @@ export function SlidesTab() {
     void load();
   }, [load]);
 
-  const run = async (key: string, action: () => Promise<unknown>) => {
+  const run = async (
+    key: string,
+    action: () => Promise<unknown>,
+    feedback: { message: string; success: string }
+  ) => {
+    if (busy !== null) return;
     setBusy(key);
     setError(null);
-    try {
-      await action();
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Дію не виконано");
-    } finally {
-      setBusy(null);
-    }
+    const result = await runFeedback(feedback.message, action, {
+      success: feedback.success,
+      errorFallback: "Дію не виконано",
+    });
+    setBusy(null);
+    if (result.ok) await load();
+    else setError(result.error);
   };
 
   const move = (index: number, delta: number) => {
@@ -472,12 +496,18 @@ export function SlidesTab() {
     if (target < 0 || target >= slides.length) return;
     const ids = slides.map((s) => s.id);
     [ids[index], ids[target]] = [ids[target], ids[index]];
-    void run(`move:${slides[index].id}`, () => adminApi.reorderSlides(ids));
+    void run(`move:${slides[index].id}`, () => adminApi.reorderSlides(ids), {
+      message: "Змінюємо порядок слайдів…",
+      success: "Порядок слайдів оновлено",
+    });
   };
 
   const remove = (slide: AdminSlideOut) => {
     if (!window.confirm(`Видалити слайд «${plainText(slide.headline)}»?`)) return;
-    void run(slide.id, () => adminApi.deleteSlide(slide.id));
+    void run(slide.id, () => adminApi.deleteSlide(slide.id), {
+      message: "Видаляємо слайд…",
+      success: "Слайд видалено",
+    });
   };
 
   if (editing) {
@@ -574,8 +604,20 @@ export function SlidesTab() {
                       aria-label={slide.is_active ? "Приховати" : "Показати"}
                       disabled={busy !== null}
                       onClick={() =>
-                        void run(slide.id, () =>
-                          adminApi.updateSlide(slide.id, { is_active: !slide.is_active }),
+                        void run(
+                          slide.id,
+                          () =>
+                            adminApi.updateSlide(slide.id, {
+                              is_active: !slide.is_active,
+                            }),
+                          {
+                            message: slide.is_active
+                              ? "Ховаємо слайд…"
+                              : "Показуємо слайд…",
+                            success: slide.is_active
+                              ? "Слайд приховано"
+                              : "Слайд знову на головній",
+                          }
                         )
                       }
                       className="grid h-9 w-9 place-items-center rounded-full text-muted hover:text-ink"

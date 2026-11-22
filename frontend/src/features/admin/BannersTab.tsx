@@ -28,6 +28,7 @@ import {
 } from "@/shared/api/admin";
 import { DEFAULT_HOME_BANNER, type HomeBannerOut } from "@/shared/api/storefront";
 import { fromDateTimeLocal, presetToPayload, toDateTimeLocal } from "@/shared/lib/banner";
+import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
 import { Hero } from "@/widgets/hero";
 
 const STATE_LABELS: Record<BannerState, { text: string; className: string }> = {
@@ -312,6 +313,7 @@ function BannerForm({
   const [draft, setDraft] = useState<Draft>(() => (banner ? draftFromBanner(banner) : newDraft()));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { run } = useAdminFeedback();
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -324,18 +326,28 @@ function BannerForm({
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError(null);
-    try {
-      const payload = toPayload(draft);
-      if (banner) await adminApi.updateBanner(banner.id, payload);
-      else await adminApi.createBanner(payload);
-      onSaved();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Не вдалося зберегти");
-    } finally {
-      setSaving(false);
+    const result = await run(
+      banner ? "Зберігаємо банер…" : "Створюємо банер…",
+      () => {
+        const payload = toPayload(draft);
+        return banner
+          ? adminApi.updateBanner(banner.id, payload)
+          : adminApi.createBanner(payload);
+      },
+      {
+        success: banner ? "Банер збережено" : "Банер створено",
+        errorFallback: "Не вдалося зберегти",
+      }
+    );
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    onSaved();
   };
 
   return (
@@ -528,9 +540,17 @@ function BannerForm({
       <button
         type="submit"
         disabled={saving}
-        className="flex min-h-[50px] w-full items-center justify-center rounded-full bg-ink text-sm font-bold text-white shadow-pop"
+        className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-bold text-white shadow-pop disabled:opacity-60"
       >
-        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : banner ? "Зберегти" : "Створити чернетку"}
+        {saving ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" /> Зберігаємо…
+          </>
+        ) : banner ? (
+          "Зберегти"
+        ) : (
+          "Створити чернетку"
+        )}
       </button>
     </form>
   );
@@ -544,6 +564,7 @@ export function BannersTab() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editing, setEditing] = useState<AdminBannerOut | "new" | null>(null);
+  const { run: runFeedback } = useAdminFeedback();
 
   const load = useCallback(async () => {
     setError(null);
@@ -567,37 +588,53 @@ export function BannersTab() {
     void load();
   }, [load]);
 
-  const run = async (id: string, action: () => Promise<unknown>) => {
+  const run = async (
+    id: string,
+    action: () => Promise<unknown>,
+    feedback: { message: string; success: string }
+  ) => {
+    if (busyId !== null) return;
     setBusyId(id);
     setError(null);
-    try {
-      await action();
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Дію не виконано");
-    } finally {
-      setBusyId(null);
-    }
+    const result = await runFeedback(feedback.message, action, {
+      success: feedback.success,
+      errorFallback: "Дію не виконано",
+    });
+    setBusyId(null);
+    if (result.ok) await load();
+    else setError(result.error);
   };
 
   const remove = (banner: AdminBannerOut) => {
     if (!window.confirm(`Видалити «${banner.name}»? Це не можна скасувати.`)) return;
-    void run(banner.id, () => adminApi.deleteBanner(banner.id));
+    void run(banner.id, () => adminApi.deleteBanner(banner.id), {
+      message: "Видаляємо банер…",
+      success: "Банер видалено",
+    });
   };
 
   const createPreset = async (preset: BannerPresetOut, showNow: boolean) => {
+    if (busyId !== null) return;
     const busyKey = `preset:${preset.key}`;
     setBusyId(busyKey);
     setError(null);
-    try {
-      const created = await adminApi.createBanner(presetToPayload(preset));
-      if (showNow) await adminApi.activateBanner(created.id);
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Не вдалося створити банер");
-    } finally {
-      setBusyId(null);
-    }
+    const result = await runFeedback(
+      showNow ? "Створюємо й показуємо банер…" : "Створюємо святковий банер…",
+      async () => {
+        const created = await adminApi.createBanner(presetToPayload(preset));
+        if (showNow) await adminApi.activateBanner(created.id);
+        return created;
+      },
+      {
+        success: showNow
+          ? "Банер створено й показано на головній"
+          : "Банер створено",
+        errorFallback: "Не вдалося створити банер",
+      }
+    );
+    setBusyId(null);
+    if (result.ok) await load();
+    else setError(result.error);
   };
 
   if (editing) {
@@ -673,22 +710,38 @@ export function BannersTab() {
                             type="button"
                             disabled={busy}
                             onClick={() =>
-                              void run(existing.id, () => adminApi.deactivateBanner(existing.id))
+                              void run(existing.id, () => adminApi.deactivateBanner(existing.id), {
+                                message: "Знімаємо ручний показ…",
+                                success: "Ручний показ знято",
+                              })
                             }
                             className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-rose-deep px-3 text-xs font-bold text-white"
                           >
-                            <Pause className="h-3.5 w-3.5" /> Зняти ручний показ
+                            {busy ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Pause className="h-3.5 w-3.5" />
+                            )}{" "}
+                            Зняти ручний показ
                           </button>
                         ) : (
                           <button
                             type="button"
                             disabled={busy}
                             onClick={() =>
-                              void run(existing.id, () => adminApi.activateBanner(existing.id))
+                              void run(existing.id, () => adminApi.activateBanner(existing.id), {
+                                message: "Показуємо банер на головній…",
+                                success: "Банер показано на головній",
+                              })
                             }
                             className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-ink px-3 text-xs font-bold text-white"
                           >
-                            <Play className="h-3.5 w-3.5" /> Показати зараз
+                            {busy ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Play className="h-3.5 w-3.5" />
+                            )}{" "}
+                            Показати зараз
                           </button>
                         )}
                       </>
@@ -698,17 +751,25 @@ export function BannersTab() {
                           type="button"
                           disabled={busy}
                           onClick={() => void createPreset(preset, false)}
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-ink"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-ink disabled:opacity-60"
                         >
+                          {busy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : null}
                           Створити
                         </button>
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void createPreset(preset, true)}
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-ink px-3 text-xs font-bold text-white"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-ink px-3 text-xs font-bold text-white disabled:opacity-60"
                         >
-                          <Play className="h-3.5 w-3.5" /> Створити й показати
+                          {busy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Play className="h-3.5 w-3.5" />
+                          )}{" "}
+                          Створити й показати
                         </button>
                       </>
                     )}
@@ -761,35 +822,70 @@ export function BannersTab() {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void run(banner.id, () => adminApi.deactivateBanner(banner.id))}
+                    onClick={() =>
+                      void run(banner.id, () => adminApi.deactivateBanner(banner.id), {
+                        message: "Знімаємо ручний показ…",
+                        success: "Ручний показ знято",
+                      })
+                    }
                     className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-rose-deep px-3 text-xs font-bold text-white"
                   >
-                    <Pause className="h-3.5 w-3.5" /> Зняти ручний показ
+                    {busy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Pause className="h-3.5 w-3.5" />
+                    )}{" "}
+                    Зняти ручний показ
                   </button>
                 ) : (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void run(banner.id, () => adminApi.activateBanner(banner.id))}
+                    onClick={() =>
+                      void run(banner.id, () => adminApi.activateBanner(banner.id), {
+                        message: "Показуємо банер на головній…",
+                        success: "Банер показано на головній",
+                      })
+                    }
                     className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-ink px-3 text-xs font-bold text-white"
                   >
-                    <Play className="h-3.5 w-3.5" /> Показати зараз
+                    {busy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Play className="h-3.5 w-3.5" />
+                    )}{" "}
+                    Показати зараз
                   </button>
                 )}
                 {banner.status === "draft" ? (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void run(banner.id, () => adminApi.publishBanner(banner.id))}
+                    onClick={() =>
+                      void run(banner.id, () => adminApi.publishBanner(banner.id), {
+                        message: "Публікуємо банер…",
+                        success: "Банер опубліковано",
+                      })
+                    }
                     className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-emerald-600 px-3 text-xs font-bold text-white"
                   >
-                    <Eye className="h-3.5 w-3.5" /> Опублікувати
+                    {busy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" />
+                    )}{" "}
+                    Опублікувати
                   </button>
                 ) : (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void run(banner.id, () => adminApi.unpublishBanner(banner.id))}
+                    onClick={() =>
+                      void run(banner.id, () => adminApi.unpublishBanner(banner.id), {
+                        message: "Знімаємо банер з публікації…",
+                        success: "Банер знято з публікації",
+                      })
+                    }
                     className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-surface px-3 text-xs font-bold text-ink"
                   >
                     <EyeOff className="h-3.5 w-3.5" /> Зняти
@@ -798,7 +894,12 @@ export function BannersTab() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void run(banner.id, () => adminApi.duplicateBanner(banner.id))}
+                  onClick={() =>
+                    void run(banner.id, () => adminApi.duplicateBanner(banner.id), {
+                      message: "Створюємо копію банера…",
+                      success: "Копію створено на наступний рік",
+                    })
+                  }
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-surface px-3 text-xs font-bold text-ink"
                   title="Копія на наступний рік (чернетка)"
                 >

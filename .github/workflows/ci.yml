@@ -10,6 +10,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Spec structure and statuses
+        run: python3 scripts/check_specs.py
+
   backend:
     runs-on: ubuntu-latest
     defaults:

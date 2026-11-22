@@ -18,6 +18,7 @@ import {
   ProductOut,
   TagOut,
 } from "@/shared/api/admin";
+import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
 
 const TAG_GROUP_LABELS: Record<string, string> = {
   recipient: "Для кого",
@@ -57,12 +58,17 @@ export function QuickPublishTab({
   const [oldPriceUah, setOldPriceUah] = useState("");
   const [description, setDescription] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [submitting, setSubmitting] = useState(false);
+  const [publishIntent, setPublishIntent] = useState<"active" | "draft" | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
   const [publishedProduct, setPublishedProduct] = useState<ProductOut | null>(
     null
   );
   const [copied, setCopied] = useState(false);
+  const [creatingTag, setCreatingTag] = useState(false);
+  const { run, notify } = useAdminFeedback();
+  const submitting = publishIntent !== null;
 
   // Quick new tag modal state
   const [newTagGroup, setNewTagGroup] = useState<string | null>(null);
@@ -76,21 +82,31 @@ export function QuickPublishTab({
 
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    if (uploadingCount > 0) return;
     setError(null);
     const fileArray = Array.from(files).slice(0, 10);
     setUploadingCount((c) => c + fileArray.length);
 
+    let added = 0;
     for (const file of fileArray) {
       try {
         const asset = await adminApi.uploadMedia(file);
         setUploadedAssets((prev) => [...prev, asset]);
+        added += 1;
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Не вдалося завантажити фото"
-        );
+        const message =
+          err instanceof Error ? err.message : "Не вдалося завантажити фото";
+        setError(message);
+        notify(message, "error");
       } finally {
         setUploadingCount((c) => Math.max(0, c - 1));
       }
+    }
+    if (added > 0) {
+      notify(
+        added === 1 ? "Фото додано до композиції" : `Додано фото: ${added}`,
+        "success"
+      );
     }
   };
 
@@ -111,6 +127,7 @@ export function QuickPublishTab({
   };
 
   const handlePublish = async (isActive = true) => {
+    if (submitting || uploadingCount > 0) return;
     setError(null);
     const numericPrice = Number(priceUah.replace(/[^\d]/g, ""));
     if (!numericPrice || numericPrice <= 0) {
@@ -122,54 +139,77 @@ export function QuickPublishTab({
       ? Number(oldPriceUah.replace(/[^\d]/g, ""))
       : null;
 
-    setSubmitting(true);
-    try {
-      const created = await adminApi.quickCreateProduct({
-        name: finalName,
-        price_kopecks: numericPrice * 100,
-        old_price_kopecks:
-          numericOldPrice && numericOldPrice > numericPrice
-            ? numericOldPrice * 100
-            : null,
-        description: description.trim(),
-        is_active: isActive,
-        tag_slugs: selectedTags,
-        media_ids: uploadedAssets.map((a) => a.id),
-      });
-      setPublishedProduct(created);
-      onPublished(created);
-      // Reset fields for the next salon composition
-      setUploadedAssets([]);
-      setName("");
-      setPriceUah("");
-      setOldPriceUah("");
-      setDescription("");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Помилка збереження товару"
-      );
-    } finally {
-      setSubmitting(false);
+    setPublishIntent(isActive ? "active" : "draft");
+    setPublishedProduct(null);
+    const result = await run(
+      isActive ? "Публікуємо товар на сайт…" : "Зберігаємо чернетку…",
+      () =>
+        adminApi.quickCreateProduct({
+          name: finalName,
+          price_kopecks: numericPrice * 100,
+          old_price_kopecks:
+            numericOldPrice && numericOldPrice > numericPrice
+              ? numericOldPrice * 100
+              : null,
+          description: description.trim(),
+          is_active: isActive,
+          tag_slugs: selectedTags,
+          media_ids: uploadedAssets.map((a) => a.id),
+        }),
+      {
+        success: isActive
+          ? `«${finalName}» вже на сайті 🎈`
+          : `«${finalName}» збережено в чернетки`,
+        errorFallback: "Не вдалося зберегти товар",
+      }
+    );
+    setPublishIntent(null);
+
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+
+    const created = result.value;
+    setPublishedProduct(created);
+    onPublished(created);
+    // Reset fields for the next salon composition
+    setUploadedAssets([]);
+    setName("");
+    setPriceUah("");
+    setOldPriceUah("");
+    setDescription("");
   };
 
   const handleCreateQuickTag = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTagGroup || !newTagName.trim() || !newTagSlug.trim()) return;
-    try {
-      const created = await adminApi.createTag({
-        group: newTagGroup,
-        name: newTagName.trim(),
-        slug: newTagSlug.trim().toLowerCase(),
-      });
-      onTagsChanged();
-      setSelectedTags((prev) => [...prev, created.slug]);
-      setNewTagGroup(null);
-      setNewTagName("");
-      setNewTagSlug("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Помилка створення тегу");
+    if (creatingTag) return;
+    setError(null);
+    setCreatingTag(true);
+    const result = await run(
+      "Створюємо тег…",
+      () =>
+        adminApi.createTag({
+          group: newTagGroup,
+          name: newTagName.trim(),
+          slug: newTagSlug.trim().toLowerCase(),
+        }),
+      {
+        success: `Тег «${newTagName.trim()}» додано`,
+        errorFallback: "Помилка створення тегу",
+      }
+    );
+    setCreatingTag(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    onTagsChanged();
+    setSelectedTags((prev) => [...prev, result.value.slug]);
+    setNewTagGroup(null);
+    setNewTagName("");
+    setNewTagSlug("");
   };
 
   const groupedTags = Object.keys(TAG_GROUP_LABELS).map((groupKey) => ({
@@ -238,7 +278,10 @@ export function QuickPublishTab({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           capture="environment"
-          onChange={(e) => handleFilesSelected(e.target.files)}
+          onChange={(e) => {
+            void handleFilesSelected(e.target.files);
+            e.target.value = "";
+          }}
           className="hidden"
         />
         <input
@@ -246,15 +289,19 @@ export function QuickPublishTab({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
-          onChange={(e) => handleFilesSelected(e.target.files)}
+          onChange={(e) => {
+            void handleFilesSelected(e.target.files);
+            e.target.value = "";
+          }}
           className="hidden"
         />
 
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
+            disabled={uploadingCount > 0}
             onClick={() => cameraInputRef.current?.click()}
-            className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-rose-deep px-4 py-3 text-white shadow-pop transition active:scale-[0.98]"
+            className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-rose-deep px-4 py-3 text-white shadow-pop transition active:scale-[0.98] disabled:opacity-60"
           >
             <Camera className="h-7 w-7" />
             <span className="text-sm font-bold">📸 Зробити фото</span>
@@ -263,8 +310,9 @@ export function QuickPublishTab({
 
           <button
             type="button"
+            disabled={uploadingCount > 0}
             onClick={() => galleryInputRef.current?.click()}
-            className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-accent-dark bg-surface px-4 py-3 text-ink transition active:scale-[0.98]"
+            className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-accent-dark bg-surface px-4 py-3 text-ink transition active:scale-[0.98] disabled:opacity-60"
           >
             <ImagePlus className="h-7 w-7 text-rose-deep" />
             <span className="text-sm font-bold">З галереї</span>
@@ -485,9 +533,16 @@ export function QuickPublishTab({
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-ink px-4 py-1.5 text-xs font-bold text-white"
+                disabled={creatingTag}
+                className="inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-bold text-white disabled:opacity-60"
               >
-                Створити
+                {creatingTag ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Створюємо…
+                  </>
+                ) : (
+                  "Створити"
+                )}
               </button>
             </div>
           </form>
@@ -502,14 +557,26 @@ export function QuickPublishTab({
 
       {/* Sticky Thumb Action Bar */}
       <div className="fixed bottom-16 left-0 right-0 z-30 mx-auto max-w-xl border-t border-line bg-white/95 px-4 py-2.5 backdrop-blur">
+        {uploadingCount > 0 && (
+          <p className="mb-1.5 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-rose-deep">
+            <Loader2 className="h-3 w-3 animate-spin" />
+            Зачекайте: фото ще завантажуються на сервер
+          </p>
+        )}
         <div className="flex gap-2.5">
           <button
             type="button"
             disabled={submitting || uploadingCount > 0}
             onClick={() => handlePublish(false)}
-            className="min-h-[50px] rounded-full border border-line bg-surface px-4 text-xs font-bold text-ink disabled:opacity-50"
+            className="inline-flex min-h-[50px] items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 text-xs font-bold text-ink disabled:opacity-50"
           >
-            У чернетки
+            {publishIntent === "draft" ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Зберігаємо…
+              </>
+            ) : (
+              "У чернетки"
+            )}
           </button>
           <button
             type="button"
@@ -517,8 +584,10 @@ export function QuickPublishTab({
             onClick={() => handlePublish(true)}
             className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-bold text-white shadow-pop transition active:scale-[0.99] disabled:opacity-50"
           >
-            {submitting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+            {publishIntent === "active" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Публікуємо…
+              </>
             ) : (
               "🎈 Опублікувати на сайт"
             )}

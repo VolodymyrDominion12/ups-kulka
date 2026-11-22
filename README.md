@@ -51,7 +51,9 @@ npm run build
 
 ## Документи
 
-- [AGENTS.md](AGENTS.md), [backend/AGENTS.md](backend/AGENTS.md) — правила
+- [AGENTS.md](AGENTS.md), [backend/AGENTS.md](backend/AGENTS.md),
+  [frontend/AGENTS.md](frontend/AGENTS.md) — правила
+- [specs/README.md](specs/README.md) — процес spec-driven і індекс спек
 - [docs/architecture.md](docs/architecture.md), [docs/adr/](docs/adr/) — архітектура
 - [.specify/memory/constitution.md](.specify/memory/constitution.md) — принципи
 - [specs/](specs/) — специфікації функцій

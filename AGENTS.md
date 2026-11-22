@@ -2,7 +2,9 @@
 
 Цей файл обов'язковий до прочитання перед будь-якою зміною коду. Він діє для
 Claude Code, Copilot, Cursor, Gemini CLI та людей. Деталі для бекенду —
-у [`backend/AGENTS.md`](backend/AGENTS.md), архітектура — у
+у [`backend/AGENTS.md`](backend/AGENTS.md), для фронтенду — у
+[`frontend/AGENTS.md`](frontend/AGENTS.md), процес специфікацій — у
+[`specs/README.md`](specs/README.md), архітектура — у
 [`docs/architecture.md`](docs/architecture.md), незмінні принципи — у
 [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
 
@@ -16,21 +18,38 @@ Claude Code, Copilot, Cursor, Gemini CLI та людей. Деталі для б
 | Папка | Що там |
 | --- | --- |
 | `backend/` | FastAPI, чиста архітектура, PostgreSQL, Alembic |
-| `frontend/` | Next.js (буде додано) |
+| `frontend/` | Next.js (App Router): вітрина й адмінка |
 | `contracts/openapi.json` | контракт API, генерується з бекенду |
-| `specs/` | специфікації функцій (Spec Kit): `NNN-назва/spec.md, plan.md, tasks.md` |
+| `specs/` | специфікації функцій: `NNN-назва/spec.md, plan.md, tasks.md`; індекс і процес — `specs/README.md` |
+| `.specify/` | конституція і шаблони спек |
 | `docs/` | архітектура, ADR |
 | `deploy/` | Docker Compose, Caddy, скрипти |
 
 ## 2. Як працювати над задачею (spec-driven)
 
-1. Знайди або створи специфікацію в `specs/NNN-назва/`. Без спеки дозволені
-   лише дрібні правки (опечатки, стилі, рефакторинг без зміни поведінки).
-2. Онови `plan.md`: модель даних, use cases, ендпоінти, індекси, запити.
-3. Пиши тести **до або разом** із кодом (див. розділ 4).
-4. Реалізуй найменшими кроками; кожен крок — зелений `make check`.
-5. Якщо змінився API — онови `contracts/openapi.json` (`make openapi`).
-6. Перед завершенням пройди чек-лист у розділі 7.
+Спека — джерело правди про те, **що** робить система. Код відповідає спеці;
+якщо вони розходяться, спершу виправляємо спеку (або питаємо власника), потім
+код. Повний процес — [`specs/README.md`](specs/README.md).
+
+1. **Знайди спеку** в індексі `specs/README.md`. Немає — створи
+   (`/speckit.specify` або вручну за `.specify/templates/`). Коли спека не
+   потрібна (опечатки, стилі, рефакторинг, фікс за вже описаним критерієм) —
+   див. `specs/README.md`.
+2. **Перевір статус.** Код пишемо лише для спеки `в роботі`.
+   `чернетка` з `[ПОТРЕБУЄ УТОЧНЕННЯ]` → спершу питання власнику
+   (`/speckit.clarify`). Не вигадуй бізнес-рішень (ціни, тексти, ліміти) —
+   питай.
+3. **План** (`/speckit.plan`): модель даних, індекси → запити, use cases, API,
+   відповідність конституції.
+4. **Задачі** (`/speckit.tasks`): маленькі кроки, кожен закриває критерій
+   приймання і містить свої тести.
+5. **Реалізація** (`/speckit.implement`): тест → код → зелений `make check` →
+   `[x]` у `tasks.md` у тому ж коміті. План розійшовся з реальністю — онови
+   `plan.md`; змінилась поведінка — зупинись і онови `spec.md`.
+6. Якщо змінився API — онови `contracts/openapi.json` (`make openapi`) і типи
+   у `frontend/src/shared/api/`.
+7. **Завершення** (`/speckit.analyze`): статус → `реалізовано`, рядок в
+   індексі оновлено, чек-лист розділу 7 пройдено.
 
 ## 3. Архітектурні правила (коротко; повністю — `backend/AGENTS.md`)
 
@@ -118,16 +137,24 @@ Claude Code, Copilot, Cursor, Gemini CLI та людей. Деталі для б
 ## 7. Чек-лист перед завершенням задачі
 
 - [ ] `make check` зелений (lint, типи, усі тести, архітектура, міграції).
+- [ ] Фронтенд змінився → `npm run typecheck && npm test && npm run build` зелені.
 - [ ] Роутери тонкі, бізнес-логіка в use cases / домені.
 - [ ] Схема змінилась → індекси перевірено (розділ 5).
 - [ ] Запити змінились → N+1 перевірено тестом, `EXPLAIN` для важких.
-- [ ] API змінилось → `contracts/openapi.json` оновлено.
-- [ ] Специфікацію (`specs/...`) оновлено, якщо поведінка відрізняється від плану.
+- [ ] API змінилось → `contracts/openapi.json` і типи `frontend/src/shared/api/` оновлено.
+- [ ] Кожен критерій приймання спеки має тест; виконані задачі в `tasks.md` — `[x]`.
+- [ ] `spec.md` / `plan.md` відповідають тому, що реально зроблено; статус і
+      рядок у `specs/README.md` оновлено; `python3 scripts/check_specs.py` зелений.
 - [ ] Немає закоментованого коду, `print`, TODO без номера задачі.
 
 ## 8. Команди
 
+Бекенд — з `backend/`, фронтенд — з `frontend/`, спеки — з кореня.
+
 ```bash
+python3 scripts/check_specs.py   # структура й статуси спек (є в CI)
+# Claude Code: /speckit.specify | clarify | plan | tasks | implement | analyze
+
 make install        # залежності
 make up             # PostgreSQL і Redis у Docker для розробки
 make migrate        # застосувати міграції

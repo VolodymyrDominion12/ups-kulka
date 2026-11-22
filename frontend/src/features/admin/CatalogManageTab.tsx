@@ -26,6 +26,7 @@ import {
   removeMediaId,
   reorderMediaIds,
 } from "@/shared/lib/gallery";
+import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
 
 const TAG_GROUP_LABELS: Record<string, string> = {
   recipient: "Для кого",
@@ -57,6 +58,7 @@ export function CatalogManageTab({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const { run, updateBusy, notify } = useAdminFeedback();
 
   const filtered = products.filter((p) => {
     const q = search.trim().toLowerCase();
@@ -70,15 +72,23 @@ export function CatalogManageTab({
   });
 
   const handleToggleActive = async (product: ProductOut) => {
+    if (busyId === product.id) return;
     setBusyId(product.id);
-    try {
-      const updated = await adminApi.updateProduct(product.id, {
-        is_active: !product.is_active,
-      });
-      onProductUpdated(updated);
-    } finally {
-      setBusyId(null);
-    }
+    const result = await run(
+      product.is_active
+        ? "Ховаємо товар з сайту…"
+        : "Повертаємо товар на сайт…",
+      () =>
+        adminApi.updateProduct(product.id, { is_active: !product.is_active }),
+      {
+        success: product.is_active
+          ? `«${product.name}» приховано з сайту`
+          : `«${product.name}» знову на сайті`,
+        errorFallback: "Не вдалося змінити показ товару",
+      }
+    );
+    setBusyId(null);
+    if (result.ok) onProductUpdated(result.value);
   };
 
   const startEditing = (product: ProductOut) => {
@@ -101,73 +111,117 @@ export function CatalogManageTab({
   };
 
   const saveEdit = async (product: ProductOut) => {
+    if (busyId === product.id) return;
     const newPrice = Number(editPriceUah.replace(/[^\d]/g, ""));
-    if (!newPrice || newPrice <= 0) return;
+    if (!newPrice || newPrice <= 0) {
+      notify("Вкажіть ціну товару в гривнях", "error");
+      return;
+    }
     const newOldPrice = editOldPriceUah
       ? Number(editOldPriceUah.replace(/[^\d]/g, ""))
       : null;
 
     setBusyId(product.id);
-    try {
-      const updated = await adminApi.updateProduct(product.id, {
-        name: editName.trim() || product.name,
-        description: editDescription.trim(),
-        price_kopecks: newPrice * 100,
-        old_price_kopecks:
-          newOldPrice && newOldPrice > newPrice ? newOldPrice * 100 : null,
-        clear_old_price: !newOldPrice,
-        tag_slugs: editTagSlugs,
-      });
-      onProductUpdated(updated);
+    const result = await run(
+      "Зберігаємо зміни товару…",
+      () =>
+        adminApi.updateProduct(product.id, {
+          name: editName.trim() || product.name,
+          description: editDescription.trim(),
+          price_kopecks: newPrice * 100,
+          old_price_kopecks:
+            newOldPrice && newOldPrice > newPrice ? newOldPrice * 100 : null,
+          clear_old_price: !newOldPrice,
+          tag_slugs: editTagSlugs,
+        }),
+      { success: "Зміни збережено", errorFallback: "Не вдалося зберегти зміни" }
+    );
+    setBusyId(null);
+    if (result.ok) {
+      onProductUpdated(result.value);
       setEditingId(null);
-    } finally {
-      setBusyId(null);
     }
   };
 
-  const applyMedia = async (product: ProductOut, media_ids: string[]) => {
+  const applyMedia = async (
+    product: ProductOut,
+    media_ids: string[],
+    feedback: { message: string; success: string }
+  ) => {
     setPhotoError(null);
-    try {
-      const updated = await adminApi.updateProduct(product.id, { media_ids });
-      onProductUpdated(updated);
-    } catch (err) {
-      setPhotoError(
-        err instanceof Error ? err.message : "Не вдалося зберегти фото"
-      );
-    }
+    const result = await run(
+      feedback.message,
+      () => adminApi.updateProduct(product.id, { media_ids }),
+      {
+        success: feedback.success,
+        errorFallback: "Не вдалося зберегти фото",
+      }
+    );
+    if (result.ok) onProductUpdated(result.value);
+    else setPhotoError(result.error);
   };
 
   const handleAddPhotos = async (product: ProductOut, files: FileList | null) => {
-    if (!files || files.length === 0) return;
+    if (!files || files.length === 0 || uploadingId === product.id) return;
     const current = product.images.map((img) => img.media_id);
     const room = Math.max(0, 10 - current.length);
     const fileArray = Array.from(files).slice(0, room);
-    if (fileArray.length === 0) return;
-
-    setUploadingId(product.id);
-    try {
-      const added: string[] = [];
-      for (const file of fileArray) {
-        const asset = await adminApi.uploadMedia(file);
-        added.push(asset.id);
-      }
-      await applyMedia(product, appendMediaIds(current, added, 10));
-    } finally {
-      setUploadingId(null);
+    if (fileArray.length === 0) {
+      notify("До товару можна додати не більше 10 фото", "info");
+      return;
     }
+
+    setPhotoError(null);
+    setUploadingId(product.id);
+    const result = await run(
+      `Завантажуємо фото (0/${fileArray.length})…`,
+      async () => {
+        const added: string[] = [];
+        for (let index = 0; index < fileArray.length; index += 1) {
+          updateBusy(
+            `Завантажуємо фото ${index + 1} з ${fileArray.length}…`
+          );
+          const asset = await adminApi.uploadMedia(fileArray[index]);
+          added.push(asset.id);
+        }
+        updateBusy("Зберігаємо фото в товарі…");
+        return adminApi.updateProduct(product.id, {
+          media_ids: appendMediaIds(current, added, 10),
+        });
+      },
+      {
+        success:
+          fileArray.length === 1
+            ? "Фото додано до товару"
+            : `Додано фото: ${fileArray.length}`,
+        errorFallback: "Не вдалося додати фото",
+      }
+    );
+    setUploadingId(null);
+    if (result.ok) onProductUpdated(result.value);
+    else setPhotoError(result.error);
   };
 
   const mediaIds = (product: ProductOut) =>
     product.images.map((img) => img.media_id);
 
   const handleSetCover = (product: ProductOut, index: number) =>
-    applyMedia(product, moveMediaToFront(mediaIds(product), index));
+    applyMedia(product, moveMediaToFront(mediaIds(product), index), {
+      message: "Оновлюємо головне фото…",
+      success: "Головне фото змінено",
+    });
 
   const handleRemovePhoto = (product: ProductOut, index: number) =>
-    applyMedia(product, removeMediaId(mediaIds(product), index));
+    applyMedia(product, removeMediaId(mediaIds(product), index), {
+      message: "Видаляємо фото…",
+      success: "Фото видалено",
+    });
 
   const handleMovePhoto = (product: ProductOut, index: number, delta: -1 | 1) =>
-    applyMedia(product, reorderMediaIds(mediaIds(product), index, index + delta));
+    applyMedia(product, reorderMediaIds(mediaIds(product), index, index + delta), {
+      message: "Змінюємо порядок фото…",
+      success: "Порядок фото оновлено",
+    });
 
   return (
     <div className="space-y-4 pb-24">
@@ -323,10 +377,20 @@ export function CatalogManageTab({
                     />
                     <button
                       type="button"
+                      disabled={busyId === product.id}
                       onClick={() => saveEdit(product)}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl bg-ink text-xs font-bold text-white hover:bg-neutral-800 transition"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl bg-ink text-xs font-bold text-white transition hover:bg-neutral-800 disabled:opacity-60"
                     >
-                      <Check className="h-3.5 w-3.5" /> Зберегти
+                      {busyId === product.id ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}
+                          Зберігаємо…
+                        </>
+                      ) : (
+                        <>
+                          <Check className="h-3.5 w-3.5" /> Зберегти
+                        </>
+                      )}
                     </button>
                   </div>
 
@@ -424,8 +488,12 @@ export function CatalogManageTab({
                                 <button
                                   type="button"
                                   onClick={() => handleSetCover(product, index)}
+                                  disabled={
+                                    busyId === product.id ||
+                                    uploadingId === product.id
+                                  }
                                   title="Зробити головним"
-                                  className="flex h-6 w-6 items-center justify-center rounded-md bg-white/20 text-white"
+                                  className="flex h-6 w-6 items-center justify-center rounded-md bg-white/20 text-white disabled:opacity-30"
                                 >
                                   <Star className="h-3 w-3" />
                                 </button>
@@ -433,7 +501,11 @@ export function CatalogManageTab({
                               <button
                                 type="button"
                                 onClick={() => handleMovePhoto(product, index, -1)}
-                                disabled={index === 0}
+                                disabled={
+                                  index === 0 ||
+                                  busyId === product.id ||
+                                  uploadingId === product.id
+                                }
                                 title="Ліворуч"
                                 className="flex h-6 w-6 items-center justify-center rounded-md bg-white/20 text-white disabled:opacity-30"
                               >
@@ -442,7 +514,11 @@ export function CatalogManageTab({
                               <button
                                 type="button"
                                 onClick={() => handleMovePhoto(product, index, 1)}
-                                disabled={index === product.images.length - 1}
+                                disabled={
+                                  index === product.images.length - 1 ||
+                                  busyId === product.id ||
+                                  uploadingId === product.id
+                                }
                                 title="Праворуч"
                                 className="flex h-6 w-6 items-center justify-center rounded-md bg-white/20 text-white disabled:opacity-30"
                               >
@@ -451,8 +527,12 @@ export function CatalogManageTab({
                               <button
                                 type="button"
                                 onClick={() => handleRemovePhoto(product, index)}
+                                disabled={
+                                  busyId === product.id ||
+                                  uploadingId === product.id
+                                }
                                 title="Видалити фото"
-                                className="flex h-6 w-6 items-center justify-center rounded-md bg-white/20 text-rose-200"
+                                className="flex h-6 w-6 items-center justify-center rounded-md bg-white/20 text-rose-200 disabled:opacity-30"
                               >
                                 <Trash2 className="h-3 w-3" />
                               </button>
