@@ -22,3 +22,5 @@ deploy/env/*.env
 var/
 backend/var/
 
+.dsh-tmp/
+
