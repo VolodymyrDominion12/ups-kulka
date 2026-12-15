@@ -15,7 +15,7 @@ const MOTIF = {
 } as const;
 
 const COLOR: Record<BannerTheme, string> = {
-  rose: "#c06f6f",
+  rose: "#c97b8f",
   red: "#a82828",
   gold: "#7a5a0a",
   dark: "#ffffff",

@@ -10,11 +10,11 @@ import { HeroDecor } from "./HeroDecor";
 
 /** Balloon positions in the cluster: three photos, two plain balloons. */
 const SLOTS = [
-  { x: "34%", y: "2%", w: "40%", d: "0s", s: "190px", r: "4deg", c: "#e6b3b3" },
-  { x: "2%", y: "22%", w: "34%", d: ".15s", s: "160px", r: "-14deg", c: "#c06f6f" },
-  { x: "64%", y: "26%", w: "33%", d: ".3s", s: "150px", r: "16deg", c: "#f5dede" },
-  { x: "20%", y: "58%", w: "16%", d: ".45s", s: "90px", r: "-6deg", c: "#d99999" },
-  { x: "58%", y: "66%", w: "13%", d: ".55s", s: "70px", r: "8deg", c: "#8a4f4f" },
+  { x: "34%", y: "2%", w: "40%", d: "0s", s: "190px", r: "4deg", c: "#f2b6c1" },
+  { x: "2%", y: "22%", w: "34%", d: ".15s", s: "160px", r: "-14deg", c: "#e6dcf5" },
+  { x: "64%", y: "26%", w: "33%", d: ".3s", s: "150px", r: "16deg", c: "#fde6d8" },
+  { x: "20%", y: "58%", w: "16%", d: ".45s", s: "90px", r: "-6deg", c: "#e797a9" },
+  { x: "58%", y: "66%", w: "13%", d: ".55s", s: "70px", r: "8deg", c: "#d9ecf2" },
 ] as const;
 
 const DEFAULT_TITLE = "Кульки, що роблять свято з будь-якого дня";

@@ -13,7 +13,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#8a4f4f",
+  themeColor: "#a3566b",
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

@@ -115,7 +115,7 @@ export async function CatalogPage({ tags, detail, page, q, sort, onSale }: Props
       </div>
 
       {detail?.intro_text && (
-        <p className="mb-4 max-w-[72ch] text-[15px] leading-relaxed text-[#3a3a3a]">
+        <p className="mb-4 max-w-[72ch] text-[15px] leading-relaxed text-ink/80">
           {detail.intro_text}
         </p>
       )}
@@ -156,7 +156,7 @@ export async function CatalogPage({ tags, detail, page, q, sort, onSale }: Props
           <h2 className="mb-3 font-display text-xl font-bold text-ink">
             Про підбірку «{detail.name}»
           </h2>
-          <div className="max-w-[72ch] text-[15px] leading-relaxed text-[#3a3a3a]">
+          <div className="max-w-[72ch] text-[15px] leading-relaxed text-ink/80">
             {detail.seo_text
               .split(/\n+/)
               .filter(Boolean)

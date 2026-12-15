@@ -15,7 +15,7 @@ export default function KontaktyPage() {
       <h1 className="font-display text-[clamp(30px,5vw,44px)] font-bold tracking-tight">
         Контакти
       </h1>
-      <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-[#3a3a3a]">
+      <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-ink/80">
         Зателефонуйте або напишіть — відповімо швидко, допоможемо обрати
         композицію та оформити замовлення.
       </p>
@@ -52,7 +52,7 @@ export default function KontaktyPage() {
 
       <div className="mt-8 rounded-3xl bg-accent-soft p-6">
         <h2 className="font-display text-lg font-bold text-rose-deep">Наші роботи в Instagram</h2>
-        <p className="mt-1.5 max-w-[52ch] text-[15px] text-[#3a3a3a]">
+        <p className="mt-1.5 max-w-[52ch] text-[15px] text-ink/80">
           Свіжі композиції, кольори й ідеї публікуємо в Instagram — зазирніть
           перед замовленням.
         </p>
@@ -60,7 +60,7 @@ export default function KontaktyPage() {
           href={SHOP.instagramUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-flex h-12 items-center rounded-full bg-ink px-6 font-bold text-white transition hover:bg-rose-deep"
+          className="mt-4 inline-flex h-12 items-center rounded-full bg-rose-deep px-6 font-bold text-white transition hover:bg-ink"
         >
           Подивитись {SHOP.instagramHandle}
         </a>

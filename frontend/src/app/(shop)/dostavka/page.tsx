@@ -40,7 +40,7 @@ export default function DostavkaPage() {
       <h1 className="font-display text-[clamp(30px,5vw,44px)] font-bold tracking-tight">
         Доставка і оплата
       </h1>
-      <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-[#3a3a3a]">
+      <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-ink/80">
         Працюємо в {SHOP.city}. Доставляємо таксі або віддаємо замовлення на
         самовивозі — обирайте, як зручніше.
       </p>

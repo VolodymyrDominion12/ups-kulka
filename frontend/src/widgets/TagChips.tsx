@@ -110,7 +110,7 @@ export function TagChips({
 
   const chip =
     "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition";
-  const on = "border-ink bg-ink text-white";
+  const on = "border-rose-deep bg-rose-deep text-white";
   const off = "border-line bg-white text-ink hover:border-accent-dark";
 
   if (compact || tags.length <= 10) {
@@ -213,7 +213,7 @@ export function TagChips({
         {activeTag && (
           <>
             <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px shrink-0 bg-line sm:inline-block" />
-            <div className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink bg-ink pl-3.5 pr-1.5 text-sm font-semibold text-white">
+            <div className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-rose-deep bg-rose-deep pl-3.5 pr-1.5 text-sm font-semibold text-white">
               <button
                 type="button"
                 onClick={() => activeSectionId && toggleSection(activeSectionId)}

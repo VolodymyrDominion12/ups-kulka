@@ -20,7 +20,7 @@ export default function ProNasPage() {
       <h1 className="font-display text-[clamp(30px,5vw,44px)] font-bold tracking-tight">
         Про нас
       </h1>
-      <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-[#3a3a3a]">
+      <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-ink/80">
         {SHOP.name} — кульки для подій, сюрпризів і просто гарного настрою.
         Збираємо композиції, фонтани, цифри, коробки-сюрпризи та фотозони з
         гелієвих кульок у {SHOP.city}.
@@ -35,7 +35,7 @@ export default function ProNasPage() {
         ))}
       </ul>
 
-      <p className="mt-8 text-[15px] leading-relaxed text-[#3a3a3a]">
+      <p className="mt-8 text-[15px] leading-relaxed text-ink/80">
         Кольори й написи можна змінити — напишіть побажання в коментарі до
         замовлення або в Instagram, і ми підберемо композицію саме для вас.
       </p>

@@ -17,15 +17,15 @@ export const BANNER_THEMES: Record<BannerTheme, ThemeClasses> = {
   rose: {
     section: "bg-gradient-to-b from-accent-soft to-white",
     heading: "text-rose-deep",
-    body: "text-[#3a3a3a]",
-    primaryButton: "bg-ink text-white hover:bg-rose-deep",
+    body: "text-ink/80",
+    primaryButton: "bg-rose-deep text-white hover:bg-ink",
     secondaryButton: "bg-accent-soft text-rose-deep hover:bg-accent",
     ribbon: "bg-rose-deep text-white",
   },
   red: {
     section: "bg-gradient-to-b from-[#f9c9c9] to-white",
     heading: "text-[#a82828]",
-    body: "text-[#3a3a3a]",
+    body: "text-ink/80",
     primaryButton: "bg-[#a82828] text-white hover:bg-ink",
     secondaryButton: "bg-white text-[#a82828] hover:bg-accent-soft",
     ribbon: "bg-[#a82828] text-white",
@@ -33,7 +33,7 @@ export const BANNER_THEMES: Record<BannerTheme, ThemeClasses> = {
   gold: {
     section: "bg-gradient-to-b from-[#f6e7b8] to-white",
     heading: "text-[#7a5a0a]",
-    body: "text-[#3a3a3a]",
+    body: "text-ink/80",
     primaryButton: "bg-ink text-white hover:bg-[#7a5a0a]",
     secondaryButton: "bg-white text-[#7a5a0a] hover:bg-[#f6e7b8]",
     ribbon: "bg-[#7a5a0a] text-white",

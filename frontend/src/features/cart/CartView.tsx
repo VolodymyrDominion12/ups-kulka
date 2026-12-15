@@ -19,7 +19,7 @@ export function CartView() {
       <div className="rounded-panel bg-white p-8 text-center">
         <p className="font-display text-xl font-bold">Кошик порожній</p>
         <p className="mt-2 text-muted">Додайте композицію з каталогу, і вона зʼявиться тут.</p>
-        <Link href="/kulky" className="mt-6 inline-flex h-12 items-center rounded-full bg-ink px-6 font-bold text-white">
+        <Link href="/kulky" className="mt-6 inline-flex h-12 items-center rounded-full bg-rose-deep px-6 font-bold text-white">
           До каталогу
         </Link>
       </div>
@@ -61,7 +61,7 @@ export function CartView() {
         <p className="-mt-2 text-sm text-muted">Остаточну суму підтвердимо під час оформлення.</p>
         <Link
           href="/oformlennia"
-          className="inline-flex h-12 items-center justify-center rounded-full bg-ink font-bold text-white transition hover:bg-rose-deep"
+          className="inline-flex h-12 items-center justify-center rounded-full bg-rose-deep font-bold text-white transition hover:bg-ink"
         >
           Оформити замовлення
         </Link>

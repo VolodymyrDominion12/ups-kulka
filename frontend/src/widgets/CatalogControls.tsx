@@ -69,7 +69,7 @@ export function CatalogControls({ q, sort, onSale }: Props) {
         onClick={() => navigate({ onSale: !onSale })}
         aria-pressed={onSale}
         className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold transition ${
-          onSale ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-accent-dark"
+          onSale ? "border-rose-deep bg-rose-deep text-white" : "border-line bg-white text-ink hover:border-accent-dark"
         }`}
       >
         Акції

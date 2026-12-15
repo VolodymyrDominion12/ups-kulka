@@ -103,7 +103,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             className="text-2xl"
           />
           {product.description && (
-            <p className="max-w-[60ch] whitespace-pre-line text-[#3a3a3a]">{product.description}</p>
+            <p className="max-w-[60ch] whitespace-pre-line text-ink/80">{product.description}</p>
           )}
           <div className="max-w-sm">
             <AddToCartButton product={toCartProduct(product)} />

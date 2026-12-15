@@ -15,7 +15,7 @@ export function MobileCartBar() {
   const pathname = usePathname();
   if (!ready || count === 0 || HIDDEN_ON.includes(pathname)) return null;
   return (
-    <div className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between rounded-full bg-ink py-1.5 pl-5 pr-1.5 text-white shadow-pop sm:hidden">
+    <div className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between rounded-full bg-rose-deep py-1.5 pl-5 pr-1.5 text-white shadow-pop sm:hidden">
       <span className="text-sm">
         <strong className="tabular-nums">{count}</strong> шт. на{" "}
         <strong className="tabular-nums">{formatUah(totalKopecks)}</strong>

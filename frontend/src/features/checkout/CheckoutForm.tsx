@@ -72,7 +72,7 @@ export function CheckoutForm() {
         <p className="mt-2 text-muted">Додайте композицію з каталогу, щоб оформити замовлення.</p>
         <Link
           href="/kulky"
-          className="mt-6 inline-flex h-12 items-center rounded-full bg-ink px-6 font-bold text-white"
+          className="mt-6 inline-flex h-12 items-center rounded-full bg-rose-deep px-6 font-bold text-white"
         >
           До каталогу
         </Link>
@@ -271,7 +271,7 @@ export function CheckoutForm() {
         <button
           type="submit"
           disabled={busy || !cart.ready}
-          className="h-12 rounded-full bg-ink font-bold text-white transition hover:bg-rose-deep disabled:opacity-50"
+          className="h-12 rounded-full bg-rose-deep font-bold text-white transition hover:bg-ink disabled:opacity-50"
         >
           {busy
             ? "Надсилаємо…"

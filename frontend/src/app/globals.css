@@ -3,20 +3,26 @@
 @tailwind utilities;
 
 :root {
-  --accent: #e6b3b3;
-  --accent-dark: #d99999;
-  --accent-soft: #f5dede;
-  --rose: #c06f6f;
-  --rose-deep: #8a4f4f;
-  --text: #111111;
-  --muted: #6f6f6f;
-  --line: #eadada;
+  /* Soft pastel palette: blush, dusty rose, wine-plum ink (no pure black). */
+  --accent: #f2b6c1;
+  --accent-dark: #e797a9;
+  --accent-soft: #fde8ec;
+  --rose: #c97b8f;
+  --rose-deep: #a3566b;
+  --lavender: #e6dcf5;
+  --peach: #fde6d8;
+  --text: #4f2a33;
+  --muted: #7f6872;
+  --line: #f3e0e6;
   --bg: #ffffff;
-  --surface: #fff8f8;
+  --surface: #fffafb;
 }
 
 body {
   background-color: var(--surface);
+  background-image: radial-gradient(1200px 600px at 100% -10%, rgb(230 220 245 / 0.35), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgb(253 232 236 / 0.6), transparent 60%);
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: var(--font-body), system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -93,7 +99,7 @@ html {
   top: 100%;
   width: 1.5px;
   height: 70%;
-  background: rgb(138 79 79 / 0.35);
+  background: rgb(163 86 107 / 0.3);
 }
 
 /* Hero: product photos cut into balloons on strings. The one motion on the page. */
@@ -123,7 +129,7 @@ html {
   overflow: hidden;
   border-radius: 50% 50% 47% 47% / 54% 54% 46% 46%;
   background: radial-gradient(circle at 50% 50%, var(--c) 60%, color-mix(in srgb, var(--c) 70%, var(--rose-deep)));
-  box-shadow: inset -14px -18px 30px rgb(138 79 79 / 0.28), 0 18px 40px -18px rgb(138 79 79 / 0.45);
+  box-shadow: inset -14px -18px 30px rgb(163 86 107 / 0.18), 0 18px 40px -18px rgb(163 86 107 / 0.35);
 }
 .balloon-skin img {
   width: 100%;

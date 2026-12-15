@@ -30,7 +30,7 @@ export function AddToCartButton({ product, compact = false }: Props) {
         type="button"
         onClick={() => add(product)}
         aria-label={`Додати «${product.name}» в кошик`}
-        className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-[15px] font-bold text-white transition hover:bg-rose-deep active:scale-95 sm:w-11 sm:px-0 sm:text-xl"
+        className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-rose-deep px-4 text-[15px] font-bold text-white transition hover:bg-ink active:scale-95 sm:w-11 sm:px-0 sm:text-xl"
       >
         <span aria-hidden="true">+</span>
         <span className="sm:hidden">Додати</span>
@@ -42,7 +42,7 @@ export function AddToCartButton({ product, compact = false }: Props) {
     <button
       type="button"
       onClick={() => add(product)}
-      className="inline-flex h-12 w-full items-center justify-center rounded-full bg-ink px-6 font-bold text-white transition hover:bg-rose-deep active:scale-[0.98]"
+      className="inline-flex h-12 w-full items-center justify-center rounded-full bg-rose-deep px-6 font-bold text-white transition hover:bg-ink active:scale-[0.98]"
     >
       Додати в кошик за {formatUah(product.priceKopecks)}
     </button>

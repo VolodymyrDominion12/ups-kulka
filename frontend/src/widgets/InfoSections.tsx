@@ -70,7 +70,7 @@ export function Faq() {
             <summary className="flex cursor-pointer list-none justify-between gap-4 py-5 text-[17px] font-bold">
               {q}
             </summary>
-            <p className="mb-5 max-w-[64ch] text-[#3a3a3a]">{a}</p>
+            <p className="mb-5 max-w-[64ch] text-ink/80">{a}</p>
           </details>
         ))}
       </div>

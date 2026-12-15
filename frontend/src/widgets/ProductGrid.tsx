@@ -67,7 +67,7 @@ export function ProductGrid({ page, basePath, emptyText }: Props) {
             <Link
               href={href(current + 1)}
               rel="next"
-              className="inline-flex h-12 items-center rounded-full bg-ink px-5 font-bold text-white"
+              className="inline-flex h-12 items-center rounded-full bg-rose-deep px-5 font-bold text-white"
             >
               Наступні
             </Link>
