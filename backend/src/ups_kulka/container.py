@@ -6,10 +6,12 @@ from ups_kulka.modules.admin_auth.container import AdminAuthContainer
 from ups_kulka.modules.banners.container import BannersContainer
 from ups_kulka.modules.catalog.container import CatalogContainer
 from ups_kulka.modules.customer_events.container import CustomerEventsContainer
+from ups_kulka.modules.integrations.container import IntegrationsContainer
 from ups_kulka.modules.media.container import MediaContainer
 from ups_kulka.modules.notifications.container import NotificationsContainer
 from ups_kulka.modules.orders.container import OrdersContainer
 from ups_kulka.modules.payments.container import PaymentsContainer
+from ups_kulka.modules.works.container import WorksContainer
 from ups_kulka.settings import Settings
 from ups_kulka.shared.infrastructure.db import create_engine, create_session_factory
 
@@ -48,6 +50,22 @@ class Container(containers.DeclarativeContainer):
         media=media.facade,
         catalog=catalog.facade,
         admin_auth=admin_auth.facade,
+    )
+    works = providers.Container(
+        WorksContainer,
+        session_factory=session_factory,
+        media=media.facade,
+        catalog=catalog.facade,
+        admin_auth=admin_auth.facade,
+    )
+    integrations = providers.Container(
+        IntegrationsContainer,
+        session_factory=session_factory,
+        catalog=catalog.facade,
+        works=works.facade,
+        admin_auth=admin_auth.facade,
+        secret_key=settings.provided.effective_integrations_secret_key,
+        public_base_url=settings.provided.public_base_url,
     )
     customer_events = providers.Container(
         CustomerEventsContainer,

@@ -28,6 +28,9 @@ export function SiteFooter() {
           <Link href="/kulky" className="hover:text-rose-deep hover:underline">
             Каталог
           </Link>
+          <Link href="/nashi-roboty" className="hover:text-rose-deep hover:underline">
+            Наші роботи
+          </Link>
           <Link href="/dostavka" className="hover:text-rose-deep hover:underline">
             Доставка й оплата
           </Link>

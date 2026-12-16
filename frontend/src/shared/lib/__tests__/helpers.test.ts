@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { groupTagSections, sortTags } from "@/widgets/TagChips";
 import { responsiveImage } from "../images";
 import { discountPercent, formatUah } from "../money";
 import { parseOnSale, parseOrderNumber, parsePage, parseQuery, parseSort } from "../paging";
 import { normalizeUaPhone } from "../phone";
+import { groupTagSections, sortTags } from "../tags";
 import { attributionFromUrl, parseStoredAttribution } from "../utm";
 
 describe("normalizeUaPhone (same rule as the backend)", () => {
@@ -123,7 +123,7 @@ describe("utm", () => {
   });
 });
 
-describe("TagChips grouping", () => {
+describe("tag grouping", () => {
   const sampleTags = [
     { id: "1", group: "color", slug: "pastelni", name: "Пастельні тони" },
     { id: "2", group: "recipient", slug: "dlia-mamy", name: "Для мами" },
@@ -153,4 +153,3 @@ describe("TagChips grouping", () => {
     expect(onlyColors.map((s) => s.id)).toEqual(["color"]);
   });
 });
-

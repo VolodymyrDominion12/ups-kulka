@@ -125,11 +125,16 @@ export async function CatalogPage({ tags, detail, page, q, sort, onSale }: Props
       <TagChips tags={tags} active={detail?.slug ?? null} />
 
       <div className="mt-5">
-        <ProductGrid page={data} basePath={basePath} />
+        <ProductGrid
+          page={data}
+          basePath={basePath}
+          filters={{ q, sort, onSale }}
+          priorityCount={2}
+        />
       </div>
 
       {relatedTags.length > 0 && (
-        <section className="mt-12 rounded-3xl border border-line bg-white p-5">
+        <section className="mt-12 rounded-3xl border border-line-strong bg-white p-5">
           <h2 className="font-display text-lg font-bold text-ink">
             Суміжні підбірки та кольори
           </h2>
@@ -141,7 +146,7 @@ export async function CatalogPage({ tags, detail, page, q, sort, onSale }: Props
               <Link
                 key={tag.id}
                 href={`/kulky/${tag.slug}`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-soft/70 px-3.5 text-sm font-semibold text-rose-deep transition hover:bg-accent-soft"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent-soft/70 px-3.5 text-sm font-semibold text-rose-ink transition hover:bg-accent-soft"
               >
                 {tag.name}
                 <span className="text-xs opacity-70">({tag.product_count})</span>
@@ -152,7 +157,7 @@ export async function CatalogPage({ tags, detail, page, q, sort, onSale }: Props
       )}
 
       {detail?.seo_text && (
-        <section className="mt-10 rounded-3xl border border-line bg-white p-6">
+        <section className="mt-10 rounded-3xl border border-line-strong bg-white p-6">
           <h2 className="mb-3 font-display text-xl font-bold text-ink">
             Про підбірку «{detail.name}»
           </h2>
@@ -174,7 +179,7 @@ export async function CatalogPage({ tags, detail, page, q, sort, onSale }: Props
           <h2 className="font-display text-xl font-bold">Часті питання</h2>
           <ul className="mt-4 grid gap-3">
             {detail.faq.map((item) => (
-              <li key={item.question} className="rounded-2xl border border-line bg-white p-4">
+              <li key={item.question} className="rounded-2xl border border-line-strong bg-white p-4">
                 <p className="font-semibold">{item.question}</p>
                 <p className="mt-1 text-[15px] text-muted">{item.answer}</p>
               </li>

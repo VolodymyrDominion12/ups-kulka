@@ -42,3 +42,5 @@ HTTP  ───▶  │ presentation (router)│ ──┐
 - [0001 — Чиста архітектура і модульний моноліт](adr/0001-clean-architecture.md)
 - [0002 — dependency-injector для DI](adr/0002-dependency-injector.md)
 - [0003 — Контроль N+1 та індексів](adr/0003-n-plus-one-and-indexes.md)
+- [0004 — Spec-driven development](adr/0004-spec-driven-development.md)
+- [0005 — Шифроване зберігання токенів інтеграцій](adr/0005-encrypted-integration-secrets.md)

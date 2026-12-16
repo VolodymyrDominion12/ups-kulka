@@ -206,6 +206,12 @@ class SqlAlchemyProductRepository:
         row = await self._session.scalar(stmt)
         return product_to_domain(row) if row is not None else None
 
+    async def get_id_by_slug(self, slug: str, *, active_only: bool = True) -> uuid.UUID | None:
+        stmt = select(ProductRow.id).where(ProductRow.slug == slug)
+        if active_only:
+            stmt = stmt.where(ProductRow.is_active.is_(True))
+        return await self._session.scalar(stmt)
+
     async def list_active(
         self,
         *,
@@ -283,6 +289,16 @@ class SqlAlchemyProductRepository:
             )
             for r in rows
         ]
+
+    async def get_many_by_ids(self, ids: Sequence[uuid.UUID]) -> list[Product]:
+        if not ids:
+            return []
+        rows = await self._session.scalars(
+            select(ProductRow)
+            .options(selectinload(ProductRow.tags), selectinload(ProductRow.media))
+            .where(ProductRow.id.in_(ids))
+        )
+        return [product_to_domain(row) for row in rows]
 
     async def list_related(self, slug: str, limit: int) -> list[Product]:
         """Active products sharing tags with `slug`, most shared first, then newest."""

@@ -6,12 +6,21 @@ const config: Config = {
     extend: {
       colors: {
         accent: { DEFAULT: "#f2b6c1", dark: "#e797a9", soft: "#fde8ec" },
-        rose: { DEFAULT: "#c97b8f", deep: "#a3566b" },
+        rose: {
+          DEFAULT: "#c97b8f",
+          deep: "#a3566b",
+          // Text on accent-soft chips: rose-deep only reaches 4.37:1 there.
+          ink: "#9c4f63",
+        },
+        // Sale badge background: white 13px text needs 4.5:1 (--rose gives 3.13:1).
+        badge: "#ad5f73",
         lavender: { DEFAULT: "#e6dcf5", deep: "#8e74b8" },
         peach: "#fde6d8",
         ink: "#4f2a33",
         muted: "#7f6872",
         line: "#f3e0e6",
+        // Interactive borders (inputs, chips, buttons): --line is 1.26:1 on white.
+        "line-strong": "#a97f8e",
         surface: "#fffafb",
       },
       fontFamily: {

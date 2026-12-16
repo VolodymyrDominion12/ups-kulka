@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { useCart } from "@/features/cart/CartProvider";
-import { ATTRIBUTION_STORAGE_KEY } from "@/features/marketing/UtmCapture";
 import { checkoutApi } from "@/shared/api/storefront";
 import { SHOP } from "@/shared/config/shop";
 import {
@@ -20,7 +19,7 @@ import {
   type PaymentMethod,
 } from "@/shared/lib/checkout";
 import { formatUah } from "@/shared/lib/money";
-import { parseStoredAttribution } from "@/shared/lib/utm";
+import { ATTRIBUTION_STORAGE_KEY, parseStoredAttribution } from "@/shared/lib/utm";
 
 const EMPTY: FormState = {
   name: "",
@@ -42,7 +41,7 @@ const FIELD_OF: Partial<Record<keyof FormState, keyof CheckoutErrors>> = {
 };
 
 const inputClass =
-  "h-12 w-full min-w-0 rounded-2xl border border-line bg-surface px-4 outline-none transition focus:border-rose focus:bg-white aria-[invalid=true]:border-[#b3261e]";
+  "h-12 w-full min-w-0 rounded-2xl border border-line-strong bg-surface px-4 outline-none transition focus:border-rose focus:bg-white aria-[invalid=true]:border-[#b3261e]";
 
 export function CheckoutForm() {
   const cart = useCart();

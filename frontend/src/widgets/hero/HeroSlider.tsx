@@ -9,6 +9,7 @@ import { responsiveImage } from "@/shared/lib/images";
 import {
   parseAccent,
   SLIDE_INTERVAL_MS,
+  shouldLoadSlidePhoto,
   slideTabLabel,
   toneStyle,
   type SlideView,
@@ -54,17 +55,20 @@ function ArchPhoto({
   mobile,
   alt,
   eager,
+  load,
 }: {
   image: BannerImageOut | null;
   mobile: BannerImageOut | null;
   alt: string;
   eager: boolean;
+  /** False for far-away slides: keep the frame, skip the network request. */
+  load: boolean;
 }) {
   const desktop = image ? responsiveImage(image, 640) : null;
   const small = mobile ? responsiveImage(mobile, 640) : null;
   return (
     <div className="slide-arch relative aspect-[4/5] w-full overflow-hidden rounded-b-[36px] rounded-t-[999px] border-[6px] border-white/90 bg-white/50 shadow-[0_30px_60px_-30px_rgba(90,40,60,0.45)]">
-      {desktop && image ? (
+      {load && desktop && image ? (
         <picture>
           {small && (
             <source media="(max-width: 767px)" srcSet={small.srcSet || small.src} sizes="70vw" />
@@ -85,7 +89,15 @@ function ArchPhoto({
           />
         </picture>
       ) : (
-        <div className="balloon-placeholder h-full w-full" aria-hidden="true" />
+        <div
+          className="balloon-placeholder h-full w-full"
+          aria-hidden="true"
+          style={
+            image?.blur_data_url
+              ? { backgroundImage: `url(${image.blur_data_url})`, backgroundSize: "cover" }
+              : undefined
+          }
+        />
       )}
     </div>
   );
@@ -96,11 +108,13 @@ function Slide({
   index,
   total,
   active,
+  loadPhoto,
 }: {
   slide: SlideView;
   index: number;
   total: number;
   active: boolean;
+  loadPhoto: boolean;
 }) {
   const tone = toneStyle(slide.tone);
   const vars = { "--ink": tone.ink, "--accent": tone.accent, background: tone.background };
@@ -170,7 +184,13 @@ function Slide({
             aria-hidden="true"
             className="absolute inset-0 translate-x-4 translate-y-4 rounded-b-[36px] rounded-t-[999px] border-2 border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)]"
           />
-          <ArchPhoto image={slide.image} mobile={slide.imageMobile} alt={slide.imageAlt} eager={index === 0} />
+          <ArchPhoto
+            image={slide.image}
+            mobile={slide.imageMobile}
+            alt={slide.imageAlt}
+            eager={index === 0}
+            load={loadPhoto}
+          />
           <Balloon color={b1} className="-left-10 top-[14%] h-16 w-14 md:-left-14 md:h-20 md:w-[68px]" delay="0s" />
           <Balloon color={b2} className="-right-6 top-[4%] h-12 w-10 md:-right-10 md:h-14 md:w-12" delay=".6s" />
           <Balloon color={b3} className="-left-4 bottom-[18%] hidden h-10 w-9 md:block" delay="1.2s" />
@@ -282,7 +302,14 @@ export function HeroSlider({ slides }: { slides: SlideView[] }) {
         onPointerCancel={() => (pointerStart.current = null)}
       >
         {slides.map((slide, i) => (
-          <Slide key={slide.key} slide={slide} index={i} total={total} active={i === current} />
+          <Slide
+            key={slide.key}
+            slide={slide}
+            index={i}
+            total={total}
+            active={i === current}
+            loadPhoto={shouldLoadSlidePhoto(i, current, total)}
+          />
         ))}
       </div>
 
@@ -338,7 +365,7 @@ export function HeroSlider({ slides }: { slides: SlideView[] }) {
             type="button"
             onClick={prev}
             aria-label="Попередній слайд"
-            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-white text-ink transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -346,7 +373,7 @@ export function HeroSlider({ slides }: { slides: SlideView[] }) {
             type="button"
             onClick={next}
             aria-label="Наступний слайд"
-            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-white text-ink transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

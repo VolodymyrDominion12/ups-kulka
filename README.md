@@ -57,4 +57,5 @@ npm run build
 - [docs/architecture.md](docs/architecture.md), [docs/adr/](docs/adr/) — архітектура
 - [.specify/memory/constitution.md](.specify/memory/constitution.md) — принципи
 - [specs/](specs/) — специфікації функцій
-- [docs/design/](docs/design/) — дизайн вітрини: токени, демо `preview.html`
+- [docs/design/](docs/design/) — дизайн вітрини: токени, демо `preview.html`,
+  [план покращення конверсії](docs/design/conversion-plan.md)

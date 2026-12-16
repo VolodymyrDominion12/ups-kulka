@@ -2,9 +2,7 @@
 
 import { useEffect } from "react";
 
-import { attributionFromUrl } from "@/shared/lib/utm";
-
-export const ATTRIBUTION_STORAGE_KEY = "ups_kulka_attribution_v1";
+import { ATTRIBUTION_STORAGE_KEY, attributionFromUrl } from "@/shared/lib/utm";
 
 /** Remembers the first visit's ad marks for this browser tab session. */
 export function UtmCapture() {

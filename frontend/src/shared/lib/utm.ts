@@ -1,5 +1,8 @@
 /** First-touch marketing attribution sent with the order (specs/011-analytics). */
 
+/** sessionStorage key shared by the capture component, banner clicks and checkout. */
+export const ATTRIBUTION_STORAGE_KEY = "ups_kulka_attribution_v1";
+
 export interface MarketingAttribution {
   utm_source: string | null;
   utm_medium: string | null;

@@ -237,3 +237,28 @@ class ProductAnalyticsInfo:
     is_active: bool
     created_at: datetime
     tags: tuple[TagDTO, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ProductSummaryInfo:
+    """Lightweight product reference for portfolio works and cross-module cards."""
+
+    id: uuid.UUID
+    slug: str
+    name: str
+    price_kopecks: int
+    is_active: bool
+    cover_image: ProductImageDTO | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ProductForSocial:
+    """Product snapshot exported to the social integrations module."""
+
+    id: uuid.UUID
+    slug: str
+    name: str
+    description: str
+    price_kopecks: int
+    is_active: bool
+    image_prefixes: tuple[str, ...] = ()

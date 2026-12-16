@@ -26,6 +26,9 @@ export function SiteHeader() {
           <Link href="/kulky" className="hover:text-ink">
             Каталог
           </Link>
+          <Link href="/nashi-roboty" className="hover:text-ink">
+            Наші роботи
+          </Link>
           <Link href="/dostavka" className="hover:text-ink">
             Доставка
           </Link>

@@ -28,7 +28,7 @@ export default function ProNasPage() {
 
       <ul className="mt-8 grid gap-4">
         {VALUES.map(([title, text]) => (
-          <li key={title} className="rounded-3xl border border-line bg-white p-5">
+          <li key={title} className="rounded-3xl border border-line-strong bg-white p-5">
             <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
             <p className="mt-1.5 text-[15px] text-muted">{text}</p>
           </li>

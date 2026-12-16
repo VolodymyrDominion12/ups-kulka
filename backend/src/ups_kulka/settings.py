@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # Admin panel (specs/007) and media pipeline (specs/009).
     admin_password: str = DEV_ADMIN_PASSWORD
     admin_secret_key: str = DEV_ADMIN_SECRET_KEY
+    # Master key for encrypting admin-configured integration secrets (ADR 0005, specs/022).
+    # When empty, a domain-separated key is derived from admin_secret_key.
+    integrations_secret_key: str = ""
     media_root: str = "./var/media"
 
     @model_validator(mode="after")
@@ -40,9 +43,18 @@ class Settings(BaseSettings):
             or len(self.admin_secret_key) < MIN_SECRET_KEY_LENGTH
         ):
             problems.append(f"UPS_ADMIN_SECRET_KEY (min {MIN_SECRET_KEY_LENGTH} chars)")
+        if (
+            self.integrations_secret_key
+            and len(self.integrations_secret_key) < MIN_SECRET_KEY_LENGTH
+        ):
+            problems.append(f"UPS_INTEGRATIONS_SECRET_KEY (min {MIN_SECRET_KEY_LENGTH} chars)")
         if problems:
             raise ValueError(f"set real values on {self.environment}: {', '.join(problems)}")
         return self
+
+    @property
+    def effective_integrations_secret_key(self) -> str:
+        return self.integrations_secret_key or self.admin_secret_key
 
     @property
     def sync_database_url(self) -> str:

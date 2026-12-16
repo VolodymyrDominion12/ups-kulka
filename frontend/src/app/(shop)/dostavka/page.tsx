@@ -47,7 +47,7 @@ export default function DostavkaPage() {
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2">
         {METHODS.map(({ Icon, title, text }) => (
-          <div key={title} className="rounded-3xl border border-line bg-white p-5">
+          <div key={title} className="rounded-3xl border border-line-strong bg-white p-5">
             <span className="balloon-icon" aria-hidden="true">
               <Icon size={24} />
             </span>

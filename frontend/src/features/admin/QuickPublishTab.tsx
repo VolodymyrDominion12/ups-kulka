@@ -14,11 +14,21 @@ import {
 import {
   adminApi,
   formatMoneyUah,
+  IntegrationOut,
   MediaAssetOut,
   ProductOut,
+  SocialPublicationOut,
   TagOut,
 } from "@/shared/api/admin";
+import {
+  defaultSelectedIntegrationIds,
+  summarizePublishBatch,
+} from "@/shared/lib/integrations";
 import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
+import {
+  SocialChannelSelector,
+  SocialPublishResultsList,
+} from "@/features/admin/SocialPublishPanel";
 
 const TAG_GROUP_LABELS: Record<string, string> = {
   recipient: "Для кого",
@@ -33,16 +43,20 @@ const QUICK_PRICES_UAH = [650, 950, 1250, 1500, 1850, 2500];
 
 interface QuickPublishTabProps {
   tags: TagOut[];
+  integrations?: IntegrationOut[];
   onPublished: (product: ProductOut) => void;
   onTagsChanged: () => void;
+  onOpenIntegrations?: () => void;
   prefillPriceUah?: number | null;
   prefillName?: string | null;
 }
 
 export function QuickPublishTab({
   tags,
+  integrations = [],
   onPublished,
   onTagsChanged,
+  onOpenIntegrations,
   prefillPriceUah,
   prefillName,
 }: QuickPublishTabProps) {
@@ -65,6 +79,11 @@ export function QuickPublishTab({
   const [publishedProduct, setPublishedProduct] = useState<ProductOut | null>(
     null
   );
+  const [selectedSocialIds, setSelectedSocialIds] = useState<string[]>(() =>
+    defaultSelectedIntegrationIds(integrations)
+  );
+  const [socialCaption, setSocialCaption] = useState("");
+  const [socialResults, setSocialResults] = useState<SocialPublicationOut[]>([]);
   const [copied, setCopied] = useState(false);
   const [creatingTag, setCreatingTag] = useState(false);
   const { run, notify } = useAdminFeedback();
@@ -172,13 +191,35 @@ export function QuickPublishTab({
 
     const created = result.value;
     setPublishedProduct(created);
+    setSocialResults([]);
     onPublished(created);
+
+    if (isActive && selectedSocialIds.length > 0) {
+      const socialRes = await run(
+        "Публікуємо товар у соцмережі…",
+        () =>
+          adminApi.publishToSocials({
+            source_type: "product",
+            source_id: created.id,
+            integration_ids: selectedSocialIds,
+            caption_override: socialCaption.trim() || null,
+          }),
+        { errorFallback: "Товар на сайті, але соцмережі повернули помилку" }
+      );
+      if (socialRes.ok) {
+        setSocialResults(socialRes.value.results);
+        const summary = summarizePublishBatch(socialRes.value.results);
+        notify(summary.message, summary.tone);
+      }
+    }
+
     // Reset fields for the next salon composition
     setUploadedAssets([]);
     setName("");
     setPriceUah("");
     setOldPriceUah("");
     setDescription("");
+    setSocialCaption("");
   };
 
   const handleCreateQuickTag = async (e: React.FormEvent) => {
@@ -251,6 +292,14 @@ export function QuickPublishTab({
               {copied ? "Скопійовано" : "Посилання"}
             </button>
           </div>
+          <SocialPublishResultsList
+            results={socialResults}
+            onRetried={(updated) =>
+              setSocialResults((prev) =>
+                prev.map((r) => (r.id === updated.id ? updated : r))
+              )
+            }
+          />
         </div>
       )}
 
@@ -548,6 +597,23 @@ export function QuickPublishTab({
           </form>
         )}
       </section>
+
+      {/* Step 4: Cross-post to TikTok / Instagram / Facebook / Custom Integrations */}
+      <SocialChannelSelector
+        integrations={integrations}
+        selectedIds={selectedSocialIds}
+        onChangeSelected={setSelectedSocialIds}
+        captionOverride={socialCaption}
+        onChangeCaption={setSocialCaption}
+        previewContext={{
+          isProduct: true,
+          name: name || "Нова композиція з кульок",
+          description,
+          priceUah: Number(priceUah.replace(/[^\d]/g, "")) || null,
+          url: typeof window !== "undefined" ? `${window.location.origin}/kulky` : "",
+        }}
+        onOpenIntegrations={onOpenIntegrations}
+      />
 
       {error && (
         <div className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">

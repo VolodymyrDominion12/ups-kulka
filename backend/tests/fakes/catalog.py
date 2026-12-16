@@ -80,6 +80,10 @@ class InMemoryProductRepository:
             return None
         return product
 
+    async def get_id_by_slug(self, slug: str, *, active_only: bool = True) -> uuid.UUID | None:
+        product = await self.get_by_slug(slug, active_only=active_only)
+        return product.id if product is not None else None
+
     async def list_active(
         self,
         *,
@@ -159,6 +163,10 @@ class InMemoryProductRepository:
             for p in self._store.values()
             if p.id in wanted
         ]
+
+    async def get_many_by_ids(self, ids: Sequence[uuid.UUID]) -> list[Product]:
+        wanted = set(ids)
+        return [p for p in self._store.values() if p.id in wanted]
 
     async def list_related(self, slug: str, limit: int) -> list[Product]:
         target = self._store.get(slug)

@@ -31,35 +31,37 @@ export const SLIDE_TONES: Record<SlideToneName, ToneStyle> = {
   blush: {
     background: "linear-gradient(135deg, #fff6f5 0%, #fae4e4 48%, #f3d0d5 100%)",
     ink: "#4f2a33",
-    accent: "#b4566c",
+    // Accents are dark enough for the 14px eyebrow on the white/75 pill and for the
+    // large accent word on the darkest gradient stop (WCAG AA, contrast.test.ts).
+    accent: "#924657",
     balloons: ["#f2b6c1", "#e797a9", "#fde3e7"],
     dark: false,
   },
   lavender: {
     background: "linear-gradient(135deg, #faf7fe 0%, #ede5f8 50%, #ddd0f1 100%)",
     ink: "#3b2b55",
-    accent: "#7c5bb0",
+    accent: "#6b4e97",
     balloons: ["#cfbcf0", "#b39be0", "#f0e8fc"],
     dark: false,
   },
   peach: {
     background: "linear-gradient(135deg, #fff9f3 0%, #fde7d8 50%, #f8d2bd 100%)",
     ink: "#55301f",
-    accent: "#c2644a",
+    accent: "#914b37",
     balloons: ["#f7c3a8", "#f1a487", "#feeadf"],
     dark: false,
   },
   sky: {
     background: "linear-gradient(135deg, #f5f9fd 0%, #e2edf7 50%, #cfe0f1 100%)",
     ink: "#1f3a52",
-    accent: "#4d7fa8",
+    accent: "#3e6686",
     balloons: ["#bad5ee", "#9bc1e5", "#e8f2fb"],
     dark: false,
   },
   cream: {
     background: "linear-gradient(135deg, #fffbf4 0%, #f7ecdb 50%, #eedfc6 100%)",
     ink: "#4a3720",
-    accent: "#a2783a",
+    accent: "#7e5e2d",
     balloons: ["#eed5aa", "#e2bf86", "#faf0de"],
     dark: false,
   },
@@ -213,3 +215,15 @@ export function slideTabLabel(slide: SlideView): string {
 
 /** Autoplay step in ms; long enough to read a headline and a subtitle. */
 export const SLIDE_INTERVAL_MS = 6500;
+
+/**
+ * Whether a slide's photo should be in the DOM. All slides share one grid cell, so
+ * rendering every photo made the browser fetch all of them while only one was visible.
+ * The active slide plus its two neighbours keep the cross-fade smooth.
+ */
+export function shouldLoadSlidePhoto(index: number, current: number, total: number): boolean {
+  if (total <= 0) return false;
+  if (total <= 3) return true;
+  const distance = Math.abs(index - current);
+  return Math.min(distance, total - distance) <= 1;
+}

@@ -5,8 +5,7 @@ import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
 
 import type { TagOut } from "@/shared/api/storefront";
-
-const ORDER = ["recipient", "occasion", "age", "type", "theme", "color"];
+import { groupTagSections, sortTags } from "@/shared/lib/tags";
 
 export const COLOR_SWATCH: Record<string, string> = {
   pastelni: "bg-gradient-to-tr from-pink-200 via-amber-100 to-teal-200 border-pink-300",
@@ -18,49 +17,6 @@ export const COLOR_SWATCH: Record<string, string> = {
   chervoni: "bg-red-500 border-red-600",
   "sriblo-bili": "bg-gradient-to-tr from-neutral-100 to-slate-300 border-neutral-300",
 };
-
-export interface TagGroupSection<T extends TagOut = TagOut> {
-  id: string;
-  shortLabel: string;
-  label: string;
-  groups: string[];
-  items: T[];
-}
-
-const GROUP_DEFS: Omit<TagGroupSection, "items">[] = [
-  {
-    id: "occasion",
-    shortLabel: "Кому та свято",
-    label: "Кому та на яке свято",
-    groups: ["recipient", "occasion", "age"],
-  },
-  {
-    id: "theme",
-    shortLabel: "Формат і тематика",
-    label: "Формат та тематика",
-    groups: ["type", "theme"],
-  },
-  {
-    id: "color",
-    shortLabel: "Колір кульок",
-    label: "Колір кульок",
-    groups: ["color"],
-  },
-];
-
-export function sortTags<T extends TagOut>(tags: readonly T[]): T[] {
-  return [...tags].sort(
-    (a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group) || a.name.localeCompare(b.name, "uk"),
-  );
-}
-
-export function groupTagSections<T extends TagOut>(tags: readonly T[]): TagGroupSection<T>[] {
-  const sorted = sortTags(tags);
-  return GROUP_DEFS.map((def) => ({
-    ...def,
-    items: sorted.filter((t) => def.groups.includes(t.group)),
-  })).filter((section) => section.items.length > 0);
-}
 
 export function TagChips({
   tags,
@@ -111,7 +67,7 @@ export function TagChips({
   const chip =
     "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition";
   const on = "border-rose-deep bg-rose-deep text-white";
-  const off = "border-line bg-white text-ink hover:border-accent-dark";
+  const off = "border-line-strong bg-white text-ink hover:border-accent-dark";
 
   if (compact || tags.length <= 10) {
     return (
@@ -186,10 +142,10 @@ export function TagChips({
               onClick={() => toggleSection(section.id)}
               className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition ${
                 isOpen
-                  ? "border-rose bg-accent-soft/80 text-rose-deep shadow-sm"
+                  ? "border-rose bg-accent-soft/80 text-rose-ink shadow-sm"
                   : hasActive
-                    ? "border-rose/60 bg-accent-soft/40 text-rose-deep hover:border-rose"
-                    : "border-line bg-white text-ink hover:border-accent-dark"
+                    ? "border-rose/60 bg-accent-soft/40 text-rose-ink hover:border-rose"
+                    : "border-line-strong bg-white text-ink hover:border-accent-dark"
               }`}
             >
               {section.id === "color" && (
@@ -249,7 +205,7 @@ export function TagChips({
             id={`tag-panel-${section.id}`}
             className={
               isOpen
-                ? "mt-2.5 rounded-2xl border border-line bg-white p-3.5 shadow-sm sm:p-4"
+                ? "mt-2.5 rounded-2xl border border-line-strong bg-white p-3.5 shadow-sm sm:p-4"
                 : "hidden"
             }
           >

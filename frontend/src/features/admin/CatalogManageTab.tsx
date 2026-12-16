@@ -11,15 +11,18 @@ import {
   Loader2,
   Pencil,
   Search,
+  Share2,
   Star,
   Trash2,
 } from "lucide-react";
 import {
   adminApi,
   formatMoneyUah,
+  IntegrationOut,
   ProductOut,
   TagOut,
 } from "@/shared/api/admin";
+import { SocialShareModal } from "@/features/admin/SocialPublishPanel";
 import {
   appendMediaIds,
   moveMediaToFront,
@@ -40,15 +43,20 @@ const TAG_GROUP_LABELS: Record<string, string> = {
 interface CatalogManageTabProps {
   products: ProductOut[];
   tags: TagOut[];
+  integrations?: IntegrationOut[];
   onProductUpdated: (product: ProductOut) => void;
+  onOpenIntegrations?: () => void;
 }
 
 export function CatalogManageTab({
   products,
   tags,
+  integrations = [],
   onProductUpdated,
+  onOpenIntegrations,
 }: CatalogManageTabProps) {
   const [search, setSearch] = useState("");
+  const [shareTarget, setShareTarget] = useState<ProductOut | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editPriceUah, setEditPriceUah] = useState("");
   const [editOldPriceUah, setEditOldPriceUah] = useState("");
@@ -304,13 +312,22 @@ export function CatalogManageTab({
                         {formatMoneyUah(product.old_price_kopecks)}
                       </span>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => startEditing(product)}
-                      className="ml-auto inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink"
-                    >
-                      <Pencil className="h-3 w-3" /> Редагувати
-                    </button>
+                    <div className="ml-auto flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShareTarget(product)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-rose-deep"
+                      >
+                        <Share2 className="h-3 w-3" /> Соцмережі
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startEditing(product)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink"
+                      >
+                        <Pencil className="h-3 w-3" /> Редагувати
+                      </button>
+                    </div>
                   </div>
 
                   {product.description && (
@@ -558,6 +575,24 @@ export function CatalogManageTab({
           );
         })}
       </div>
+
+      {shareTarget && (
+        <SocialShareModal
+          sourceType="product"
+          sourceId={shareTarget.id}
+          title={shareTarget.name}
+          description={shareTarget.description}
+          priceUah={Math.round(shareTarget.price_kopecks / 100)}
+          publicUrl={
+            typeof window !== "undefined"
+              ? `${window.location.origin}/tovar/${shareTarget.slug}`
+              : ""
+          }
+          integrations={integrations}
+          onClose={() => setShareTarget(null)}
+          onOpenIntegrations={onOpenIntegrations}
+        />
+      )}
     </div>
   );
 }

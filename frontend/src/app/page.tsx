@@ -53,7 +53,7 @@ export default async function HomePage() {
           <div className="mt-8 flex justify-center">
             <Link
               href="/kulky?page=2"
-              className="inline-flex h-12 items-center rounded-full bg-accent-soft px-6 font-bold text-rose-deep"
+              className="inline-flex h-12 items-center rounded-full bg-accent-soft px-6 font-bold text-rose-ink"
             >
               Показати ще композиції
             </Link>

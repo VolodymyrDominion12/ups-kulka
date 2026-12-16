@@ -7,9 +7,10 @@ import { ProductCard } from "@/entities/product/ProductCard";
 import { ProductGallery } from "@/entities/product/ProductGallery";
 import { toCartProduct } from "@/entities/product/toCartProduct";
 import { AddToCartButton } from "@/features/cart/AddToCartButton";
-import { catalogApi, type ProductOut } from "@/shared/api/storefront";
+import { catalogApi, worksApi, type ProductOut } from "@/shared/api/storefront";
 import { SHOP } from "@/shared/config/shop";
 import { responsiveImage } from "@/shared/lib/images";
+import { WorkGallerySection } from "@/widgets/WorkGallerySection";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ProductPage({ params }: { params: Params }) {
   const product = await catalogApi.getProduct((await params).slug);
   if (!product) notFound();
-  const related = (await catalogApi.listRelated(product.slug)) ?? [];
+  const [relatedRes, works] = await Promise.all([
+    catalogApi.listRelated(product.slug),
+    worksApi.listByProduct(product.slug, 12),
+  ]);
+  const related = relatedRes ?? [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
@@ -118,7 +123,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 <li key={tag.id}>
                   <Link
                     href={`/kulky/${tag.slug}`}
-                    className="inline-flex h-9 items-center rounded-full bg-accent-soft px-3.5 text-sm font-semibold text-rose-deep"
+                    className="inline-flex h-9 items-center rounded-full bg-accent-soft px-3.5 text-sm font-semibold text-rose-ink"
                   >
                     {tag.name}
                   </Link>
@@ -128,6 +133,14 @@ export default async function ProductPage({ params }: { params: Params }) {
           )}
         </div>
       </div>
+
+      <WorkGallerySection
+        works={works}
+        title="Наші роботи"
+        subtitle="Як ця композиція виглядає вживу на святах наших клієнтів"
+        ctaHref="/nashi-roboty"
+        ctaLabel="Усі роботи"
+      />
 
       {related.length > 0 && (
         <section className="mt-14">

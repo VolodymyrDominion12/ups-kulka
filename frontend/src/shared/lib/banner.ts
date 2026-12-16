@@ -1,7 +1,6 @@
-import { ATTRIBUTION_STORAGE_KEY } from "@/features/marketing/UtmCapture";
 import type { BannerPayload, BannerPresetOut } from "@/shared/api/admin";
 import type { BannerLayout, BannerTheme } from "@/shared/api/storefront";
-import type { MarketingAttribution } from "@/shared/lib/utm";
+import { ATTRIBUTION_STORAGE_KEY, type MarketingAttribution } from "@/shared/lib/utm";
 
 export interface ThemeClasses {
   section: string;

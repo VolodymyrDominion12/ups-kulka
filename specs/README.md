@@ -72,5 +72,7 @@
 | [018-home-slider/](018-home-slider/spec.md) | Слайдер головної | реалізовано |
 | [019-customer-holidays/](019-customer-holidays/spec.md) | Святковий календар клієнтів | в роботі |
 | [020-customers/](020-customers/spec.md) | Картка клієнта (CRM) | в роботі |
+| [021-our-works/](021-our-works/spec.md) | Наші роботи (портфоліо на сторінці товару) | реалізовано |
+| [022-social-integrations/](022-social-integrations/spec.md) | Публікація в соцмережі та керування інтеграціями | реалізовано |
 
 Номер 005 зарезервовано за `005-delivery-slots` з технічного плану (ще не написана).

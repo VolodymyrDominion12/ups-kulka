@@ -34,7 +34,7 @@ export function ProductCard({ product, priority = false, action }: Props) {
           className="transition-transform duration-500 hover:scale-[1.04]"
         />
         {discount > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-rose px-2.5 py-1 text-[13px] font-bold text-white">
+          <span className="absolute left-3 top-3 rounded-full bg-badge px-2.5 py-1 text-[13px] font-bold text-white">
             −{discount}%
           </span>
         )}

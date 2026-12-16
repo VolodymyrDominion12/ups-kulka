@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 
-import type { ProductSort } from "@/shared/lib/paging";
+import { catalogQueryString, hasActiveFilters, type ProductSort } from "@/shared/lib/paging";
 
 interface Props {
   q: string;
@@ -23,14 +23,13 @@ export function CatalogControls({ q, sort, onSale }: Props) {
   }, [q]);
 
   function navigate(next: { q?: string; sort?: ProductSort; onSale?: boolean }) {
-    const params = new URLSearchParams();
-    const nextQ = next.q ?? q;
-    const nextSort = next.sort ?? sort;
-    const nextSale = next.onSale ?? onSale;
-    if (nextQ) params.set("q", nextQ);
-    if (nextSort && nextSort !== "newest") params.set("sort", nextSort);
-    if (nextSale) params.set("sale", "1");
-    const qs = params.toString();
+    // Changing a filter always returns to page 1: page 3 of the old result may not exist.
+    const qs = catalogQueryString({
+      page: 1,
+      q: next.q ?? q,
+      sort: next.sort ?? sort,
+      onSale: next.onSale ?? onSale,
+    });
     router.push(qs ? `${pathname}?${qs}` : pathname);
   }
 
@@ -39,17 +38,19 @@ export function CatalogControls({ q, sort, onSale }: Props) {
     navigate({ q: value.trim() });
   }
 
+  const filtered = hasActiveFilters({ q, sort, onSale });
+
   return (
-    <div className="mb-3 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+    <div className="mb-3 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
       <form onSubmit={submit} className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-muted" />
         <input
           type="search"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="Пошук: єдиноріг, цифра 5..."
+          placeholder="Пошук: дракон, серце, LOL…"
           aria-label="Пошук по каталогу"
-          className="min-h-[44px] w-full rounded-full border border-line bg-white pl-10 pr-4 text-sm text-ink focus:border-rose focus:outline-none"
+          className="min-h-[44px] w-full rounded-full border border-line-strong bg-white pl-10 pr-4 text-sm text-ink focus:border-rose focus:outline-none"
         />
       </form>
 
@@ -57,7 +58,7 @@ export function CatalogControls({ q, sort, onSale }: Props) {
         value={sort}
         onChange={(event) => navigate({ sort: event.target.value as ProductSort })}
         aria-label="Сортування"
-        className="min-h-[44px] rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink focus:border-rose focus:outline-none"
+        className="min-h-[44px] rounded-full border border-line-strong bg-white px-4 text-sm font-semibold text-ink focus:border-rose focus:outline-none"
       >
         <option value="newest">Новіші</option>
         <option value="price_asc">Ціна ↑</option>
@@ -69,11 +70,27 @@ export function CatalogControls({ q, sort, onSale }: Props) {
         onClick={() => navigate({ onSale: !onSale })}
         aria-pressed={onSale}
         className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold transition ${
-          onSale ? "border-rose-deep bg-rose-deep text-white" : "border-line bg-white text-ink hover:border-accent-dark"
+          onSale
+            ? "border-rose-deep bg-rose-deep text-white"
+            : "border-line-strong bg-white text-ink hover:border-accent-dark"
         }`}
       >
         Акції
       </button>
+
+      {filtered && (
+        <button
+          type="button"
+          onClick={() => {
+            setValue("");
+            router.push(pathname);
+          }}
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-4 text-sm font-semibold text-rose-deep transition hover:border-rose"
+        >
+          <X aria-hidden="true" className="h-4 w-4" />
+          Скинути
+        </button>
+      )}
     </div>
   );
 }

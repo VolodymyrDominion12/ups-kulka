@@ -12,12 +12,12 @@ export function CartLink() {
   return (
     <Link
       href="/koshyk"
-      className="relative grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-rose-deep"
+      className="relative grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-rose-ink"
       aria-label={`Кошик, товарів: ${shown}`}
     >
       <ShoppingBag size={21} aria-hidden="true" />
       {shown > 0 && (
-        <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-rose px-1.5 text-center text-xs font-bold leading-5 text-white">
+        <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-badge px-1.5 text-center text-xs font-bold leading-5 text-white">
           {shown}
         </span>
       )}

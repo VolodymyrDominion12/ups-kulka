@@ -9,11 +9,17 @@
   --accent-soft: #fde8ec;
   --rose: #c97b8f;
   --rose-deep: #a3566b;
+  /* WCAG AA pairings (shared/lib/__tests__/contrast.test.ts):
+     rose-ink on accent-soft = 4.83:1, white on badge = 4.51:1,
+     line-strong on white = 3.44:1 for interactive borders. */
+  --rose-ink: #9c4f63;
+  --badge: #ad5f73;
   --lavender: #e6dcf5;
   --peach: #fde6d8;
   --text: #4f2a33;
   --muted: #7f6872;
   --line: #f3e0e6;
+  --line-strong: #a97f8e;
   --bg: #ffffff;
   --surface: #fffafb;
 }

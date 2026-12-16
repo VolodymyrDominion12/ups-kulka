@@ -58,6 +58,137 @@ export interface ProductPageOut {
   offset: number;
 }
 
+export interface WorkProductRefOut {
+  id: string;
+  slug: string;
+  name: string;
+  price_kopecks: number;
+  is_active: boolean;
+  cover_image: ProductImageOut | null;
+}
+
+export interface WorkOut {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  images: ProductImageOut[];
+  products: WorkProductRefOut[];
+}
+
+export interface WorkPageOut {
+  items: WorkOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface CreateWorkInput {
+  title: string;
+  description?: string;
+  slug?: string | null;
+  is_active?: boolean;
+  media_ids: string[];
+  product_ids?: string[];
+}
+
+export interface UpdateWorkInput {
+  title?: string;
+  description?: string;
+  is_active?: boolean;
+  media_ids?: string[];
+  product_ids?: string[];
+}
+
+export type IntegrationProvider =
+  | "instagram"
+  | "facebook"
+  | "tiktok"
+  | "telegram"
+  | "webhook";
+
+export type PublicationSourceType = "product" | "work";
+export type PublicationStatus = "published" | "failed" | "dry_run";
+
+export interface IntegrationOut {
+  id: string;
+  name: string;
+  provider: IntegrationProvider;
+  is_enabled: boolean;
+  auto_select: boolean;
+  dry_run: boolean;
+  caption_template: string;
+  config: Record<string, string>;
+  has_secret: boolean;
+  secret_hint: string;
+  last_tested_at: string | null;
+  last_test_ok: boolean | null;
+  last_test_message: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateIntegrationInput {
+  name: string;
+  provider: IntegrationProvider;
+  is_enabled?: boolean;
+  auto_select?: boolean;
+  dry_run?: boolean;
+  caption_template?: string;
+  config: Record<string, string>;
+  secret?: string | null;
+}
+
+export interface UpdateIntegrationInput {
+  name?: string;
+  is_enabled?: boolean;
+  auto_select?: boolean;
+  dry_run?: boolean;
+  caption_template?: string;
+  config?: Record<string, string>;
+  secret?: string | null;
+  clear_secret?: boolean;
+}
+
+export interface IntegrationTestOut {
+  integration_id: string;
+  ok: boolean;
+  message: string;
+  checked_at: string;
+}
+
+export interface SocialPublicationOut {
+  id: string;
+  integration_id: string | null;
+  integration_name: string;
+  provider: IntegrationProvider;
+  source_type: PublicationSourceType;
+  source_id: string;
+  source_title: string;
+  status: PublicationStatus;
+  caption: string;
+  image_urls: string[];
+  external_id: string;
+  external_url: string;
+  error_message: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocialPublicationPageOut {
+  items: SocialPublicationOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface SocialPublishBatchOut {
+  results: SocialPublicationOut[];
+}
+
 export interface MediaAssetOut {
   id: string;
   original_filename: string;
@@ -812,5 +943,115 @@ export const adminApi = {
     apiRequest<CustomerEventOut>(
       `/api/v1/admin/customer-events/${eventId}/action`,
       { method: "POST", body: JSON.stringify({ action }) }
+    ),
+
+  // --- Our Works (specs/021-our-works) ---
+  listAdminWorks: (
+    params: {
+      q?: string;
+      is_active?: boolean;
+      product_id?: string;
+      limit?: number;
+      offset?: number;
+    } = {}
+  ) => {
+    const search = new URLSearchParams();
+    if (params.q) search.set("q", params.q);
+    if (params.is_active !== undefined) search.set("is_active", String(params.is_active));
+    if (params.product_id) search.set("product_id", params.product_id);
+    if (params.limit) search.set("limit", String(params.limit));
+    if (params.offset) search.set("offset", String(params.offset));
+    const qs = search.toString();
+    return apiRequest<WorkPageOut>(`/api/v1/admin/works${qs ? `?${qs}` : ""}`);
+  },
+
+  createWork: (payload: CreateWorkInput) =>
+    apiRequest<WorkOut>("/api/v1/admin/works", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateWork: (workId: string, payload: UpdateWorkInput) =>
+    apiRequest<WorkOut>(`/api/v1/admin/works/${workId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteWork: (workId: string) =>
+    apiRequest<void>(`/api/v1/admin/works/${workId}`, {
+      method: "DELETE",
+    }),
+
+  // --- Social Integrations & Publishing (specs/022-social-integrations) ---
+  listIntegrations: (
+    params: { is_enabled?: boolean; provider?: IntegrationProvider } = {}
+  ) => {
+    const search = new URLSearchParams();
+    if (params.is_enabled !== undefined) search.set("is_enabled", String(params.is_enabled));
+    if (params.provider) search.set("provider", params.provider);
+    const qs = search.toString();
+    return apiRequest<IntegrationOut[]>(`/api/v1/admin/integrations${qs ? `?${qs}` : ""}`);
+  },
+
+  createIntegration: (payload: CreateIntegrationInput) =>
+    apiRequest<IntegrationOut>("/api/v1/admin/integrations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateIntegration: (integrationId: string, payload: UpdateIntegrationInput) =>
+    apiRequest<IntegrationOut>(`/api/v1/admin/integrations/${integrationId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteIntegration: (integrationId: string) =>
+    apiRequest<void>(`/api/v1/admin/integrations/${integrationId}`, {
+      method: "DELETE",
+    }),
+
+  testIntegration: (integrationId: string) =>
+    apiRequest<IntegrationTestOut>(`/api/v1/admin/integrations/${integrationId}/test`, {
+      method: "POST",
+    }),
+
+  publishToSocials: (payload: {
+    source_type: PublicationSourceType;
+    source_id: string;
+    integration_ids: string[];
+    caption_override?: string | null;
+  }) =>
+    apiRequest<SocialPublishBatchOut>("/api/v1/admin/social-publications", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listSocialPublications: (
+    params: {
+      source_type?: PublicationSourceType;
+      source_id?: string;
+      integration_id?: string;
+      status?: PublicationStatus;
+      limit?: number;
+      offset?: number;
+    } = {}
+  ) => {
+    const search = new URLSearchParams();
+    if (params.source_type) search.set("source_type", params.source_type);
+    if (params.source_id) search.set("source_id", params.source_id);
+    if (params.integration_id) search.set("integration_id", params.integration_id);
+    if (params.status) search.set("status", params.status);
+    if (params.limit) search.set("limit", String(params.limit));
+    if (params.offset) search.set("offset", String(params.offset));
+    const qs = search.toString();
+    return apiRequest<SocialPublicationPageOut>(
+      `/api/v1/admin/social-publications${qs ? `?${qs}` : ""}`
+    );
+  },
+
+  retrySocialPublication: (publicationId: string) =>
+    apiRequest<SocialPublicationOut>(
+      `/api/v1/admin/social-publications/${publicationId}/retry`,
+      { method: "POST" }
     ),
 };

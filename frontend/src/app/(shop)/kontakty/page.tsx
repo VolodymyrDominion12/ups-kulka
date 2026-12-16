@@ -23,7 +23,7 @@ export default function KontaktyPage() {
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <a
           href={`tel:${SHOP.phone}`}
-          className="flex items-center gap-4 rounded-3xl border border-line bg-white p-5 transition hover:border-accent-dark"
+          className="flex items-center gap-4 rounded-3xl border border-line-strong bg-white p-5 transition hover:border-accent-dark"
         >
           <span className="balloon-icon" aria-hidden="true">
             <Phone size={24} />
@@ -38,7 +38,7 @@ export default function KontaktyPage() {
           href={SHOP.instagramUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-4 rounded-3xl border border-line bg-white p-5 transition hover:border-accent-dark"
+          className="flex items-center gap-4 rounded-3xl border border-line-strong bg-white p-5 transition hover:border-accent-dark"
         >
           <span className="balloon-icon" aria-hidden="true">
             <Instagram size={24} />

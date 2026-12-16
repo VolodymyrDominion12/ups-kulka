@@ -1,22 +1,36 @@
-/* УПС! Кулька — design tokens. Palette kept from oops.kylka.shop (docs/design/README.md). */
+/* УПС! Кулька — design tokens. Mirrors frontend/src/app/globals.css (source of truth).
+   Soft pastel palette since commit 85e085f; WCAG AA pairings checked by
+   frontend/src/shared/lib/__tests__/contrast.test.ts. */
 :root {
-  --accent: #e6b3b3;
-  --accent-dark: #d99999;
-  --accent-soft: #f5dede;
-  --rose: #c06f6f;
-  --rose-deep: #8a4f4f;
-  --text: #111111;
-  --muted: #6f6f6f;
-  --line: #eadada;
+  --accent: #f2b6c1;
+  --accent-dark: #e797a9;
+  --accent-soft: #fde8ec;
+  --rose: #c97b8f;
+  --rose-deep: #a3566b;
+  /* Text on accent-soft chips and soft buttons: rose-deep only reaches 4.37:1 there. */
+  --rose-ink: #9c4f63;
+  /* Sale badge / cart counter background with white small text (4.51:1). */
+  --badge: #ad5f73;
+  --lavender: #e6dcf5;
+  --peach: #fde6d8;
+  --text: #4f2a33;
+  --muted: #7f6872;
+  /* Decorative dividers only (1.26:1 on white). */
+  --line: #f3e0e6;
+  /* Interactive borders: inputs, chips, icon buttons (3.44:1 on white). */
+  --line-strong: #a97f8e;
   --bg: #ffffff;
-  --surface: #fff8f8;
+  --surface: #fffafb;
 
   /* Loaded with next/font (Cyrillic subset); fallbacks keep metrics close. */
   --font-display: var(--font-comfortaa, "Comfortaa"), "Manrope", system-ui, sans-serif;
   --font-body: var(--font-manrope, "Manrope"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Italic accent words in the home slider (specs/018-home-slider). */
+  --font-accent: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
 
   --r-photo: 22px;
   --r-panel: 28px;
   --pill: 999px;
-  --shadow-pop: 0 18px 40px -18px rgba(138, 79, 79, 0.45);
+  --shadow-pop: 0 18px 40px -18px rgba(163, 86, 107, 0.35);
+  --shadow-soft: 0 10px 30px -14px rgba(163, 86, 107, 0.25);
 }

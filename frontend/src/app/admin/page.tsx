@@ -4,17 +4,22 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   BarChart3,
   Camera,
+  Images,
   LayoutGrid,
   Loader2,
   Lock,
   LogOut,
+  MoreHorizontal,
+  Plug,
   ShoppingBag,
   Sparkles,
   Tags,
+  X,
 } from "lucide-react";
 import {
   adminApi,
   getStoredAdminToken,
+  IntegrationOut,
   ProductOut,
   setStoredAdminToken,
   TagOut,
@@ -25,9 +30,51 @@ import { CatalogManageTab } from "@/features/admin/CatalogManageTab";
 import { AnalyticsMarketingTab } from "@/features/admin/AnalyticsMarketingTab";
 import { TagSeoTab } from "@/features/admin/TagSeoTab";
 import { HomeBannersTab } from "@/features/admin/HomeBannersTab";
+import { WorksTab } from "@/features/admin/WorksTab";
+import { IntegrationsTab } from "@/features/admin/IntegrationsTab";
 import { AdminFeedbackProvider } from "@/shared/ui/AdminFeedback";
 
-type AdminTab = "orders" | "publish" | "catalog" | "analytics" | "tags" | "banners";
+type AdminTab =
+  | "orders"
+  | "publish"
+  | "catalog"
+  | "works"
+  | "integrations"
+  | "analytics"
+  | "tags"
+  | "banners";
+
+const SECONDARY_TABS: readonly {
+  id: AdminTab;
+  label: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  {
+    id: "integrations",
+    label: "Інтеграції",
+    subtitle: "TikTok, Instagram, Facebook, Telegram, Webhook",
+    icon: Plug,
+  },
+  {
+    id: "analytics",
+    label: "Аналітика",
+    subtitle: "Продажі, маркетинг, клієнти, свята",
+    icon: BarChart3,
+  },
+  {
+    id: "tags",
+    label: "Теги й SEO",
+    subtitle: "Підбірки та SEO-тексти",
+    icon: Tags,
+  },
+  {
+    id: "banners",
+    label: "Банери",
+    subtitle: "Слайдер і святкові банери головної",
+    icon: Sparkles,
+  },
+];
 
 export default function AdminMobilePage() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -36,8 +83,10 @@ export default function AdminMobilePage() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>("publish");
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [tags, setTags] = useState<TagOut[]>([]);
   const [products, setProducts] = useState<ProductOut[]>([]);
+  const [integrations, setIntegrations] = useState<IntegrationOut[]>([]);
   const [prefillFromOrder, setPrefillFromOrder] = useState<{
     name: string;
     priceUah: number;
@@ -47,12 +96,14 @@ export default function AdminMobilePage() {
     try {
       await adminApi.me();
       setAuthenticated(true);
-      const [tagList, productPage] = await Promise.all([
+      const [tagList, productPage, integrationList] = await Promise.all([
         adminApi.listTags(),
         adminApi.listAdminProducts({ limit: 100 }),
+        adminApi.listIntegrations().catch(() => [] as IntegrationOut[]),
       ]);
       setTags(tagList);
       setProducts(productPage.items);
+      setIntegrations(integrationList);
     } catch {
       setAuthenticated(false);
     }
@@ -88,6 +139,13 @@ export default function AdminMobilePage() {
     setStoredAdminToken(null);
     setAuthenticated(false);
   };
+
+  const openTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setMoreMenuOpen(false);
+  };
+
+  const isSecondaryActive = SECONDARY_TABS.some((t) => t.id === activeTab);
 
   if (authenticated === null) {
     return (
@@ -172,6 +230,9 @@ export default function AdminMobilePage() {
                 {activeTab === "publish" && "Експрес-публікація з камери"}
                 {activeTab === "orders" && "Дошка замовлень салону"}
                 {activeTab === "catalog" && `Каталог (${products.length})`}
+                {activeTab === "works" && "Наші роботи (портфоліо)"}
+                {activeTab === "integrations" &&
+                  `Інтеграції (${integrations.filter((i) => i.is_enabled).length} акт.)`}
                 {activeTab === "analytics" && "Аналітика та маркетинг"}
                 {activeTab === "tags" && "SEO підбірки"}
                 {activeTab === "banners" && "Слайдер і святкові банери головної"}
@@ -183,7 +244,7 @@ export default function AdminMobilePage() {
             type="button"
             onClick={handleLogout}
             title="Вийти"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted hover:text-ink"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-muted hover:text-ink"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -194,6 +255,7 @@ export default function AdminMobilePage() {
           {activeTab === "publish" && (
             <QuickPublishTab
               tags={tags}
+              integrations={integrations}
               prefillName={prefillFromOrder?.name}
               prefillPriceUah={prefillFromOrder?.priceUah}
               onPublished={(created) => {
@@ -203,6 +265,7 @@ export default function AdminMobilePage() {
               onTagsChanged={() => {
                 void adminApi.listTags().then(setTags);
               }}
+              onOpenIntegrations={() => openTab("integrations")}
             />
           )}
 
@@ -211,7 +274,7 @@ export default function AdminMobilePage() {
               products={products}
               onShootFromOrder={(prefill) => {
                 setPrefillFromOrder(prefill);
-                setActiveTab("publish");
+                openTab("publish");
               }}
             />
           )}
@@ -220,11 +283,28 @@ export default function AdminMobilePage() {
             <CatalogManageTab
               products={products}
               tags={tags}
+              integrations={integrations}
               onProductUpdated={(updated) =>
                 setProducts((prev) =>
                   prev.map((p) => (p.id === updated.id ? updated : p))
                 )
               }
+              onOpenIntegrations={() => openTab("integrations")}
+            />
+          )}
+
+          {activeTab === "works" && (
+            <WorksTab
+              products={products}
+              integrations={integrations}
+              onOpenIntegrations={() => openTab("integrations")}
+            />
+          )}
+
+          {activeTab === "integrations" && (
+            <IntegrationsTab
+              integrations={integrations}
+              onIntegrationsChanged={setIntegrations}
             />
           )}
 
@@ -235,12 +315,78 @@ export default function AdminMobilePage() {
           {activeTab === "banners" && <HomeBannersTab />}
         </main>
 
-        {/* Sticky Bottom Thumb Navigation Bar */}
+        {/* Secondary Sections Sheet (360px friendly tap targets) */}
+        {moreMenuOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Додаткові розділи адмінки"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-xs"
+            onClick={() => setMoreMenuOpen(false)}
+          >
+            <div
+              className="w-full max-w-xl rounded-t-3xl bg-white p-4 pb-8 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="font-display text-base font-extrabold text-ink">
+                  Інші розділи
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Закрити меню"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-muted"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="grid gap-2">
+                {SECONDARY_TABS.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => openTab(item.id)}
+                      className={`flex min-h-[56px] w-full items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition ${
+                        active
+                          ? "border-rose-deep bg-accent-soft/70 text-rose-deep"
+                          : "border-line bg-surface text-ink"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                          active
+                            ? "bg-rose-deep text-white"
+                            : "bg-white text-rose-deep"
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold leading-tight">
+                          {item.label}
+                        </span>
+                        <span className="block truncate text-[11px] text-muted">
+                          {item.subtitle}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Sticky Bottom Thumb Navigation Bar (5 large ergonomic buttons for 360px) */}
         <nav className="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-xl border-t border-line bg-white/95 px-2 py-1.5 backdrop-blur">
-          <div className="grid grid-cols-6 gap-1">
+          <div className="grid grid-cols-5 gap-1">
             <button
               type="button"
-              onClick={() => setActiveTab("orders")}
+              onClick={() => openTab("orders")}
               className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
                 activeTab === "orders"
                   ? "bg-accent-soft/70 text-rose-deep"
@@ -253,7 +399,7 @@ export default function AdminMobilePage() {
 
             <button
               type="button"
-              onClick={() => setActiveTab("publish")}
+              onClick={() => openTab("publish")}
               className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
                 activeTab === "publish"
                   ? "bg-rose-deep text-white shadow-sm"
@@ -261,12 +407,12 @@ export default function AdminMobilePage() {
               }`}
             >
               <Camera className="h-4 w-4" />
-              <span className="mt-0.5">+ Зняти фото</span>
+              <span className="mt-0.5">+ Фото</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab("catalog")}
+              onClick={() => openTab("catalog")}
               className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
                 activeTab === "catalog"
                   ? "bg-accent-soft/70 text-rose-deep"
@@ -279,41 +425,28 @@ export default function AdminMobilePage() {
 
             <button
               type="button"
-              onClick={() => setActiveTab("analytics")}
+              onClick={() => openTab("works")}
               className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-                activeTab === "analytics"
+                activeTab === "works"
                   ? "bg-accent-soft/70 text-rose-deep"
                   : "text-muted"
               }`}
             >
-              <BarChart3 className="h-4 w-4" />
-              <span className="mt-0.5">Аналітика</span>
+              <Images className="h-4 w-4" />
+              <span className="mt-0.5">Роботи</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab("tags")}
+              onClick={() => setMoreMenuOpen((v) => !v)}
               className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-                activeTab === "tags"
+                isSecondaryActive || moreMenuOpen
                   ? "bg-accent-soft/70 text-rose-deep"
                   : "text-muted"
               }`}
             >
-              <Tags className="h-4 w-4" />
-              <span className="mt-0.5">Теги</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("banners")}
-              className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition ${
-                activeTab === "banners"
-                  ? "bg-accent-soft/70 text-rose-deep"
-                  : "text-muted"
-              }`}
-            >
-              <Sparkles className="h-4 w-4" />
-              <span className="mt-0.5">Банери</span>
+              <MoreHorizontal className="h-4 w-4" />
+              <span className="mt-0.5">Ще</span>
             </button>
           </div>
         </nav>

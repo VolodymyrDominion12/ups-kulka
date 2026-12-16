@@ -63,6 +63,34 @@ export interface ProductPageOut {
   offset: number;
 }
 
+export interface WorkProductRefOut {
+  id: string;
+  slug: string;
+  name: string;
+  price_kopecks: number;
+  is_active: boolean;
+  cover_image: ProductImageOut | null;
+}
+
+export interface WorkOut {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  images: ProductImageOut[];
+  products: WorkProductRefOut[];
+}
+
+export interface WorkPageOut {
+  items: WorkOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export interface CheckoutOptionsOut {
   delivery_methods: string[];
   payment_methods: string[];
@@ -200,6 +228,23 @@ export const catalogApi = {
 
   getTag(slug: string) {
     return getJson<TagDetailOut>(`/api/v1/catalog/tags/${encodeURIComponent(slug)}`);
+  },
+};
+
+export const worksApi = {
+  async list(params: { product_slug?: string; limit: number; offset: number }) {
+    const q = new URLSearchParams({ limit: String(params.limit), offset: String(params.offset) });
+    if (params.product_slug) q.set("product_slug", params.product_slug);
+    const page = await getJson<WorkPageOut>(`/api/v1/works?${q}`);
+    return page ?? { items: [], total: 0, limit: params.limit, offset: params.offset };
+  },
+
+  async listByProduct(productSlug: string, limit = 12): Promise<WorkOut[]> {
+    return (
+      (await getJson<WorkOut[]>(
+        `/api/v1/works/by-product/${encodeURIComponent(productSlug)}?limit=${limit}`,
+      )) ?? []
+    );
   },
 };
 

@@ -44,6 +44,8 @@ class ProductRepository(Protocol):
 
     async def get_by_slug(self, slug: str, *, active_only: bool = True) -> Product | None: ...
 
+    async def get_id_by_slug(self, slug: str, *, active_only: bool = True) -> uuid.UUID | None: ...
+
     async def list_active(
         self,
         *,
@@ -73,6 +75,10 @@ class ProductRepository(Protocol):
 
     async def get_for_order(self, ids: Sequence[uuid.UUID]) -> list[ProductForOrder]:
         """Batch lookup for checkout: ONE query for any number of ids."""
+        ...
+
+    async def get_many_by_ids(self, ids: Sequence[uuid.UUID]) -> list[Product]:
+        """Batch lookup with images (no N+1) for cross-module facades."""
         ...
 
     async def list_related(self, slug: str, limit: int) -> list[Product]:
