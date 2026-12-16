@@ -10,6 +10,7 @@ import { AddToCartButton } from "@/features/cart/AddToCartButton";
 import { catalogApi, worksApi, type ProductOut } from "@/shared/api/storefront";
 import { SHOP } from "@/shared/config/shop";
 import { responsiveImage } from "@/shared/lib/images";
+import { optional } from "@/shared/lib/optional";
 import { WorkGallerySection } from "@/widgets/WorkGallerySection";
 
 export const dynamic = "force-dynamic";
@@ -73,9 +74,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ProductPage({ params }: { params: Params }) {
   const product = await catalogApi.getProduct((await params).slug);
   if (!product) notFound();
+  // Related products and the portfolio are optional blocks: a failure there must
+  // not turn a sellable product page into an error screen.
   const [relatedRes, works] = await Promise.all([
-    catalogApi.listRelated(product.slug),
-    worksApi.listByProduct(product.slug, 12),
+    optional<ProductOut[] | null>(() => catalogApi.listRelated(product.slug), null),
+    optional(() => worksApi.listByProduct(product.slug, 12), []),
   ]);
   const related = relatedRes ?? [];
 
