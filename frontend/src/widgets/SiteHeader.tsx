@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Phone } from "lucide-react";
 
 import { CartLink } from "@/features/cart/CartLink";
 import { SHOP } from "@/shared/config/shop";
@@ -42,6 +43,14 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-4">
           <a href={`tel:${SHOP.phone}`} className="hidden font-bold sm:block">
             {SHOP.phoneLabel}
+          </a>
+          {/* Below 640px the number is hidden, so the call stays one tap away (spec 023). */}
+          <a
+            href={`tel:${SHOP.phone}`}
+            aria-label={`Зателефонувати: ${SHOP.phoneLabel}`}
+            className="grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-rose-ink sm:hidden"
+          >
+            <Phone size={20} aria-hidden="true" />
           </a>
           <CartLink />
         </div>

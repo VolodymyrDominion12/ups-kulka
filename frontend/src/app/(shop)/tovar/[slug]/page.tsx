@@ -7,9 +7,11 @@ import { ProductCard } from "@/entities/product/ProductCard";
 import { ProductGallery } from "@/entities/product/ProductGallery";
 import { toCartProduct } from "@/entities/product/toCartProduct";
 import { AddToCartButton } from "@/features/cart/AddToCartButton";
+import { ProductBuyBar } from "@/features/cart/ProductBuyBar";
 import { catalogApi, worksApi, type ProductOut } from "@/shared/api/storefront";
 import { SHOP } from "@/shared/config/shop";
 import { responsiveImage } from "@/shared/lib/images";
+import { MOBILE_BAR_SPACE_CLASS } from "@/shared/lib/mobileBar";
 import { optional } from "@/shared/lib/optional";
 import { WorkGallerySection } from "@/widgets/WorkGallerySection";
 
@@ -83,7 +85,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const related = relatedRes ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
+    <div className={`mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 ${MOBILE_BAR_SPACE_CLASS}`}>
       <nav aria-label="Навігація" className="mb-4 text-sm text-muted">
         <Link href="/kulky" className="hover:text-ink">
           Каталог
@@ -113,7 +115,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           {product.description && (
             <p className="max-w-[60ch] whitespace-pre-line text-ink/80">{product.description}</p>
           )}
-          <div className="max-w-sm">
+          <div className="max-w-sm" data-product-cta>
             <AddToCartButton product={toCartProduct(product)} />
           </div>
           <ul className="grid gap-1.5 text-[15px] text-muted">
@@ -173,6 +175,11 @@ export default async function ProductPage({ params }: { params: Params }) {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(productJsonLd(product)).replace(/</g, "\\u003c"),
         }}
+      />
+
+      <ProductBuyBar
+        product={toCartProduct(product)}
+        oldPriceKopecks={product.old_price_kopecks}
       />
     </div>
   );

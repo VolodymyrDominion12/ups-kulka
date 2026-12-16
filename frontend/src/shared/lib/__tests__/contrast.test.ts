@@ -75,6 +75,20 @@ describe("storefront palette passes WCAG AA", () => {
     expect(passesUiBoundary(TOKENS.lineStrong, TOKENS.surface)).toBe(true);
     expect(passesUiBoundary(TOKENS.line, TOKENS.white)).toBe(false);
   });
+
+  it("keeps the mobile bottom bars readable over any page background (spec 023)", () => {
+    // The bars are white/95 over the page; the worst case is the pastel footer.
+    for (const page of [TOKENS.white, TOKENS.accentSoft, "#e6dcf5"]) {
+      const bar = composite(TOKENS.white, page, 0.95);
+      expect(passesNormalText(TOKENS.muted, bar)).toBe(true); // inactive tab, 11px
+      expect(passesNormalText(TOKENS.roseDeep, bar)).toBe(true); // active tab
+      // The top border separates the bar from the page, so it is measured against
+      // the bar surface it outlines (WCAG 1.4.11), not against the page behind it.
+      expect(passesUiBoundary(TOKENS.lineStrong, bar)).toBe(true);
+    }
+    expect(passesNormalText(TOKENS.white, TOKENS.roseDeep)).toBe(true); // buy button
+    expect(passesNormalText(TOKENS.chipInk, TOKENS.accentSoft)).toBe(true); // «У кошику: N»
+  });
 });
 
 describe("slider tones pass WCAG AA on every gradient stop", () => {

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import { catalogQueryString, hasActiveFilters, type ProductSort } from "@/shared/lib/paging";
@@ -16,11 +16,24 @@ interface Props {
 export function CatalogControls({ q, sort, onSale }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [value, setValue] = useState(q);
 
   useEffect(() => {
     setValue(q);
   }, [q]);
+
+  // The bottom navigation's «Пошук» tab lands here with ?focus=search (spec 023).
+  // Focus once, then drop the marker so the URL stays canonical and shareable.
+  useEffect(() => {
+    if (searchParams.get("focus") !== "search") return;
+    inputRef.current?.focus();
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("focus");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [searchParams, pathname, router]);
 
   function navigate(next: { q?: string; sort?: ProductSort; onSale?: boolean }) {
     // Changing a filter always returns to page 1: page 3 of the old result may not exist.
@@ -45,6 +58,7 @@ export function CatalogControls({ q, sort, onSale }: Props) {
       <form onSubmit={submit} className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-muted" />
         <input
+          ref={inputRef}
           type="search"
           value={value}
           onChange={(event) => setValue(event.target.value)}
