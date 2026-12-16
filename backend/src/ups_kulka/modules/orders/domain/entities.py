@@ -1,5 +1,4 @@
 import datetime as dt
-import re
 import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -8,29 +7,12 @@ from ups_kulka.modules.orders.domain.errors import (
     AddressRequired,
     DeliveryDateInPast,
     InvalidOrder,
-    InvalidPhone,
 )
 from ups_kulka.shared.domain.money import Money
+from ups_kulka.shared.domain.phone import PhoneNumber as PhoneNumber  # re-export
 
 MAX_LINES = 50
 MAX_QUANTITY = 99
-_NON_DIGITS = re.compile(r"\D")
-
-
-@dataclass(frozen=True, slots=True)
-class PhoneNumber:
-    """Ukrainian mobile/landline number stored as +380XXXXXXXXX."""
-
-    value: str
-
-    @classmethod
-    def parse(cls, raw: str) -> "PhoneNumber":
-        digits = _NON_DIGITS.sub("", raw)
-        if len(digits) == 10 and digits.startswith("0"):
-            digits = "38" + digits
-        if len(digits) != 12 or not digits.startswith("380"):
-            raise InvalidPhone
-        return cls("+" + digits)
 
 
 @dataclass(frozen=True, slots=True)

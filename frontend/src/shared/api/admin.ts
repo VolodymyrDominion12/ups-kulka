@@ -381,6 +381,74 @@ export interface OrderAnniversaryOut {
   items_summary: string;
 }
 
+/** Customer holiday calendar (specs/019-customer-holidays). */
+export type CustomerEventType =
+  | "birthday_child"
+  | "birthday_adult"
+  | "holiday"
+  | "other";
+export type CustomerEventStatus = "new" | "contacted" | "ordered" | "skipped";
+export type ReminderDays = 3 | 7 | 14 | 30;
+
+export interface CustomerEventOut {
+  id: string;
+  customer_name: string;
+  customer_phone: string;
+  event_type: CustomerEventType;
+  title: string;
+  event_date: string;
+  repeats_yearly: boolean;
+  reminder_days: number;
+  note: string;
+  consent_confirmed_at: string | null;
+  source_order_id: string | null;
+  source_order_number: number | null;
+  source_order_total_kopecks: number | null;
+  source_items_summary: string;
+  next_occurrence: string | null;
+  days_until: number | null;
+  is_due: boolean;
+  status: CustomerEventStatus;
+  last_action_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CustomerEventPageOut {
+  items: CustomerEventOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface CreateCustomerEventInput {
+  customer_name: string;
+  customer_phone: string;
+  event_type: CustomerEventType;
+  title: string;
+  event_date: string;
+  repeats_yearly?: boolean;
+  reminder_days?: ReminderDays;
+  note?: string;
+  consent_confirmed?: boolean;
+  source_order_id?: string | null;
+  source_order_number?: number | null;
+  source_order_total_kopecks?: number | null;
+  source_items_summary?: string;
+}
+
+export interface UpdateCustomerEventInput {
+  customer_name?: string;
+  customer_phone?: string;
+  event_type?: CustomerEventType;
+  title?: string;
+  event_date?: string;
+  repeats_yearly?: boolean;
+  reminder_days?: ReminderDays;
+  note?: string;
+  consent_confirmed?: boolean;
+}
+
 const TOKEN_STORAGE_KEY = "ups_kulka_admin_token";
 
 export function getStoredAdminToken(): string | null {
@@ -692,5 +760,57 @@ export const adminApi = {
   getAnniversaries: (daysAhead = 14) =>
     apiRequest<OrderAnniversaryOut[]>(
       `/api/v1/admin/analytics/anniversaries?days_ahead=${daysAhead}`
+    ),
+
+  listCustomerEvents: (
+    params: {
+      q?: string;
+      type?: CustomerEventType;
+      month?: number;
+      source_order_id?: string;
+      limit?: number;
+      offset?: number;
+    } = {}
+  ) => {
+    const search = new URLSearchParams();
+    if (params.q) search.set("q", params.q);
+    if (params.type) search.set("type", params.type);
+    if (params.month) search.set("month", String(params.month));
+    if (params.source_order_id)
+      search.set("source_order_id", params.source_order_id);
+    if (params.limit) search.set("limit", String(params.limit));
+    if (params.offset) search.set("offset", String(params.offset));
+    const qs = search.toString();
+    return apiRequest<CustomerEventPageOut>(
+      `/api/v1/admin/customer-events${qs ? `?${qs}` : ""}`
+    );
+  },
+
+  listUpcomingCustomerEvents: (days = 30) =>
+    apiRequest<CustomerEventOut[]>(
+      `/api/v1/admin/customer-events/upcoming?days=${days}`
+    ),
+
+  createCustomerEvent: (payload: CreateCustomerEventInput) =>
+    apiRequest<CustomerEventOut>("/api/v1/admin/customer-events", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateCustomerEvent: (eventId: string, payload: UpdateCustomerEventInput) =>
+    apiRequest<CustomerEventOut>(`/api/v1/admin/customer-events/${eventId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteCustomerEvent: (eventId: string) =>
+    apiRequest<void>(`/api/v1/admin/customer-events/${eventId}`, {
+      method: "DELETE",
+    }),
+
+  recordCustomerEventAction: (eventId: string, action: CustomerEventStatus) =>
+    apiRequest<CustomerEventOut>(
+      `/api/v1/admin/customer-events/${eventId}/action`,
+      { method: "POST", body: JSON.stringify({ action }) }
     ),
 };

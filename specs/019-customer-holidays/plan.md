@@ -213,6 +213,23 @@ FK немає, тому тест `test_foreign_keys_are_indexed` нових ви
   `invalid_customer_event`; `action`; `upcoming` сортування й межі вікна.
 - **Frontend:** Vitest для групування/текстів; `typecheck`, `test`, `build`.
 
+## Відхилення під час реалізації
+- Міграція має revision id `0010` (файл `0010_customer_events.py`), як і решта
+  міграцій проєкту.
+- `event_month` / `event_day` у домені — властивості, похідні від `event_date`;
+  у таблиці вони зберігаються, як і планувалось.
+- Список `GET /customer-events` упорядкований за календарем: місяць, день, назва.
+- Пошук `q` за телефоном іде за цифрами запиту (від 3 цифр, `LIKE '%цифри%'` по
+  `customer_phone` із trigram-індексом), тому `093 111` знаходить `+380931112233`.
+- `upcoming` повертає той самий `CustomerEventDTO`, що й список (окремого
+  `UpcomingCustomerEventDTO` немає). Щорічні події вибираються за місяцями
+  вікна (`event_month IN (...)`), наступ обчислюється в Python — 2 запити.
+- Додано публічний фасад `customer_events.application.public.CustomerEventsFacade`
+  з `delete_by_phone` — його потребує видалення персональних даних у
+  [020-customers](../020-customers/plan.md).
+- Use cases отримують `clock` (за замовчуванням `datetime.now(UTC)`); «сьогодні»
+  рахується за `Europe/Kyiv`.
+
 ## Ризики й відкат
 - Ризик: менеджер створить подію з неправильною датою. Помʼякшуємо: дата
   підставляється із замовлення, у картці видно минулорічне замовлення, є

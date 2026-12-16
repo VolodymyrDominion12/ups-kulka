@@ -10,7 +10,6 @@ import {
   Megaphone,
   MessageCircle,
   Send,
-  Sparkles,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -19,8 +18,9 @@ import {
   AnalyticsDashboardOut,
   CustomerCrmOut,
   formatMoneyUah,
-  OrderAnniversaryOut,
 } from "@/shared/api/admin";
+
+import { CustomerEventsPanel } from "./CustomerEventsPanel";
 
 type SubView = "sales" | "marketing" | "products" | "crm" | "anniversaries";
 
@@ -45,7 +45,6 @@ export function AnalyticsMarketingTab() {
   );
   const [customers, setCustomers] = useState<CustomerCrmOut[]>([]);
   const [segmentFilter, setSegmentFilter] = useState<string>("");
-  const [anniversaries, setAnniversaries] = useState<OrderAnniversaryOut[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadAnalytics = useCallback(async () => {
@@ -57,14 +56,12 @@ export function AnalyticsMarketingTab() {
       const dateTo = today.toISOString().slice(0, 10);
       const dateFrom = fromDate.toISOString().slice(0, 10);
 
-      const [dashRes, crmRes, annivRes] = await Promise.all([
+      const [dashRes, crmRes] = await Promise.all([
         adminApi.getAnalyticsDashboard({ date_from: dateFrom, date_to: dateTo }),
         adminApi.listCustomersCrm({ segment: segmentFilter || undefined }),
-        adminApi.getAnniversaries(21),
       ]);
       setDashboard(dashRes);
       setCustomers(crmRes.items);
-      setAnniversaries(annivRes);
     } catch {
       // handled on 401
     } finally {
@@ -152,7 +149,7 @@ export function AnalyticsMarketingTab() {
           { key: "crm", label: "👥 Клієнти (LTV)", icon: Users },
           {
             key: "anniversaries",
-            label: `🎂 Радар свят (${anniversaries.length})`,
+            label: "🎂 Свята",
             icon: CalendarHeart,
           },
         ].map((tab) => (
@@ -595,83 +592,8 @@ export function AnalyticsMarketingTab() {
         </div>
       )}
 
-      {/* 5. ORDER ANNIVERSARY RADAR */}
-      {subView === "anniversaries" && (
-        <div className="space-y-3">
-          <div className="rounded-3xl border border-rose/30 bg-accent-soft/40 p-4">
-            <div className="flex items-center gap-2 text-rose-deep">
-              <Sparkles className="h-5 w-5" />
-              <h3 className="font-display text-sm font-bold">
-                Радар річниць замовлень (найближчі 21 день)
-              </h3>
-            </div>
-            <p className="mt-1 text-xs text-ink/80">
-              Клієнти, які рівно рік тому замовляли кульки на День народження чи
-              свято. Напишіть їм за 3–7 днів до дати — це дає найвищу конверсію у
-              повторне замовлення!
-            </p>
-          </div>
-
-          {anniversaries.length === 0 ? (
-            <div className="rounded-3xl border border-line bg-white p-6 text-center text-xs text-muted">
-              На найближчі 21 день річниць минулорічних замовлень не знайдено.
-            </div>
-          ) : (
-            anniversaries.map((ann) => {
-              const greetingText = encodeURIComponent(
-                `Вітаємо, ${ann.customer_name}! 🎈 Рік тому ми готували для вас святкову композицію (${ann.items_summary}). До свята залишилось зовсім трохи — підготувати для вас свіжу добірку кульок зі знижкою 10% для постійних клієнтів?`
-              );
-              return (
-                <div
-                  key={`${ann.order_number}-${ann.anniversary_date}`}
-                  className="rounded-3xl border border-line bg-white p-4 shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="rounded-full bg-rose-deep px-2.5 py-0.5 text-[11px] font-bold text-white">
-                        🎂 Через {ann.days_until} дн. ({ann.anniversary_date})
-                      </span>
-                      <h4 className="mt-1.5 font-display text-sm font-bold text-ink">
-                        {ann.customer_name} · {ann.customer_phone}
-                      </h4>
-                      <p className="mt-0.5 text-xs text-muted">
-                        {ann.years_ago} р. тому ({ann.original_date}):{" "}
-                        <strong className="text-ink">
-                          {ann.items_summary}
-                        </strong>
-                      </p>
-                    </div>
-                    <div className="font-display text-sm font-extrabold text-ink">
-                      {formatMoneyUah(ann.total_kopecks)}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 flex gap-2 border-t border-line pt-2.5">
-                    <a
-                      href={`viber://chat?number=%2B${cleanPhoneDigits(
-                        ann.customer_phone
-                      )}&draft=${greetingText}`}
-                      className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-purple-700 px-3 text-xs font-bold text-white"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" /> Нагадати у Viber
-                    </a>
-                    <a
-                      href={`https://t.me/+${cleanPhoneDigits(
-                        ann.customer_phone
-                      )}?text=${greetingText}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-sky-600 px-3 text-xs font-bold text-white"
-                    >
-                      <Send className="h-3.5 w-3.5" /> Нагадати у TG
-                    </a>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      )}
+      {/* 5. CUSTOMER HOLIDAY CALENDAR (specs/019-customer-holidays) */}
+      {subView === "anniversaries" && <CustomerEventsPanel />}
     </div>
   );
 }

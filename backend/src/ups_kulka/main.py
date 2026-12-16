@@ -11,6 +11,7 @@ from ups_kulka.modules.admin_auth.presentation import router as admin_auth_route
 from ups_kulka.modules.banners.presentation import router as banners_router
 from ups_kulka.modules.banners.presentation import slides_router as banner_slides_router
 from ups_kulka.modules.catalog.presentation import router as catalog_router
+from ups_kulka.modules.customer_events.presentation import router as customer_events_router
 from ups_kulka.modules.media.presentation import router as media_router
 from ups_kulka.modules.orders.presentation import router as orders_router
 from ups_kulka.modules.payments.presentation import router as payments_router
@@ -22,6 +23,7 @@ ROUTER_MODULES = (
     banners_router,
     banner_slides_router,
     catalog_router,
+    customer_events_router,
     media_router,
     orders_router,
     payments_router,

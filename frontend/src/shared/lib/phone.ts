@@ -1,4 +1,4 @@
-/** Same rule as backend `PhoneNumber.parse` (orders/domain/entities.py). */
+/** Same rule as backend `PhoneNumber.parse` (shared/domain/phone.py). */
 export function normalizeUaPhone(raw: string): string | null {
   let digits = raw.replace(/\D/g, "");
   if (digits.length === 10 && digits.startsWith("0")) digits = `38${digits}`;

@@ -1,6 +1,7 @@
 import uuid
 
 from ups_kulka.shared.domain.errors import NotFoundError, ValidationError
+from ups_kulka.shared.domain.phone import InvalidPhone as InvalidPhone  # re-export
 
 
 class OrderNotFound(NotFoundError):
@@ -8,13 +9,6 @@ class OrderNotFound(NotFoundError):
 
     def __init__(self, number: int) -> None:
         super().__init__(f"Замовлення №{number} не знайдено")
-
-
-class InvalidPhone(ValidationError):
-    code = "invalid_phone"
-
-    def __init__(self) -> None:
-        super().__init__("Вкажіть номер у форматі 093 123 45 67 або +380931234567")
 
 
 class AddressRequired(ValidationError):

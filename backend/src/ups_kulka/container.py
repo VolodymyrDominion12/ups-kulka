@@ -5,6 +5,7 @@ from dependency_injector import containers, providers
 from ups_kulka.modules.admin_auth.container import AdminAuthContainer
 from ups_kulka.modules.banners.container import BannersContainer
 from ups_kulka.modules.catalog.container import CatalogContainer
+from ups_kulka.modules.customer_events.container import CustomerEventsContainer
 from ups_kulka.modules.media.container import MediaContainer
 from ups_kulka.modules.notifications.container import NotificationsContainer
 from ups_kulka.modules.orders.container import OrdersContainer
@@ -46,6 +47,11 @@ class Container(containers.DeclarativeContainer):
         session_factory=session_factory,
         media=media.facade,
         catalog=catalog.facade,
+        admin_auth=admin_auth.facade,
+    )
+    customer_events = providers.Container(
+        CustomerEventsContainer,
+        session_factory=session_factory,
         admin_auth=admin_auth.facade,
     )
     notifications = providers.Container(

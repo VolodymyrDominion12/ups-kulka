@@ -24,7 +24,10 @@ import {
   OrderStatus,
   ProductOut,
 } from "@/shared/api/admin";
+import { draftFromOrder, kyivToday } from "@/shared/lib/customerEvents";
 import { useAdminFeedback } from "@/shared/ui/AdminFeedback";
+
+import { CustomerEventModal } from "./CustomerEventModal";
 
 const STATUS_META: Record<
   OrderStatus,
@@ -81,6 +84,7 @@ export function OrdersSalonTab({
   products,
   onShootFromOrder,
 }: OrdersSalonTabProps) {
+  const [eventOrder, setEventOrder] = useState<AdminOrderOut | null>(null);
   const [orders, setOrders] = useState<AdminOrderOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("");
@@ -402,6 +406,14 @@ export function OrdersSalonTab({
                     <Send className="h-3.5 w-3.5" /> TG
                   </a>
 
+                  <button
+                    type="button"
+                    onClick={() => setEventOrder(order)}
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink"
+                  >
+                    🎂 Свято
+                  </button>
+
                   {/* Shoot composition directly from order */}
                   <button
                     type="button"
@@ -438,6 +450,14 @@ export function OrdersSalonTab({
             );
           })}
         </div>
+      )}
+
+      {eventOrder && (
+        <CustomerEventModal
+          mode={{ kind: "create", draft: draftFromOrder(eventOrder, kyivToday()) }}
+          onClose={() => setEventOrder(null)}
+          onSaved={() => setEventOrder(null)}
+        />
       )}
 
       {/* Quick Manual Salon Order Modal */}
